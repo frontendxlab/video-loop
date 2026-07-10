@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_BUILD_DIR = "/tmp/vfx-build"
+DEFAULT_CACHE_DIR = "~/.cache/videoforge"
 
 
 def ensure_parent(path: str | Path) -> Path:

@@ -51,3 +51,8 @@ class WebhookAuthError(VideoForgeError):
 
 class KillSwitchError(VideoForgeError):
     pass
+
+
+class CacheError(VideoForgeError):
+    """Cache operation failure (storage, serialisation, I/O)."""
+    pass
