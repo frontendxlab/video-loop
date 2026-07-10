@@ -8,13 +8,17 @@ from __future__ import annotations
 
 from videoforge.design_tokens import (
     animotion_theme_stub,
+    breakpoint_tokens,
     chart_tokens,
     device_tokens,
+    easing_tokens,
     glass_tokens,
     hud_tokens,
     load_design_tokens,
     manim_theme,
+    radius_tokens,
     remotion_style_defaults,
+    shadow_tokens,
     showcase_tokens,
 )
 from videoforge.engine.animotion_adapter import get_animotion_render_config
@@ -372,3 +376,47 @@ def test_showcase_tokens_loaded():
     assert s["accentGlow"] == "rgba(74, 144, 217, 0.25)"
     assert s["particle"] == "#38BDF8"
     assert s["sparkle"] == "#FACC15"
+
+
+# ── Unit: Radius tokens ────────────────────────────────────────────────────
+
+
+def test_radius_tokens_loaded():
+    r = radius_tokens()
+    assert r["sm"] == 4
+    assert r["md"] == 8
+    assert r["lg"] == 12
+    assert r["xl"] == 16
+    assert r["full"] == 9999
+
+
+# ── Unit: Shadow tokens ────────────────────────────────────────────────────
+
+
+def test_shadow_tokens_loaded():
+    s = shadow_tokens()
+    for level in ("sm", "md", "lg", "xl"):
+        assert level in s
+        assert isinstance(s[level], str)
+        assert "rgba" in s[level] or "rgb" in s[level]
+
+
+# ── Unit: Easing tokens ────────────────────────────────────────────────────
+
+
+def test_easing_tokens_loaded():
+    e = easing_tokens()
+    for name in ("entrance", "exit", "smooth", "spring", "linear"):
+        assert name in e
+        assert isinstance(e[name], str)
+
+
+# ── Unit: Breakpoint tokens ────────────────────────────────────────────────
+
+
+def test_breakpoint_tokens_loaded():
+    b = breakpoint_tokens()
+    for bp in ("sm", "md", "lg", "xl", "xxl"):
+        assert bp in b
+        assert isinstance(b[bp], (int, float))
+        assert b[bp] > 0

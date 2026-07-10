@@ -8,6 +8,12 @@ def test_core_modules_import():
     from videoforge import config  # noqa: F401
 
 
+def test_timeline_manager_import():
+    from videoforge.engine.timeline_manager import (  # noqa: F401
+        TimelineManager, TimelineValidation, SceneFrameInfo,
+    )
+
+
 def test_exceptions_hierarchy():
     from videoforge.exceptions import (
         VideoForgeError, ConfigError, TTSConnectionError,

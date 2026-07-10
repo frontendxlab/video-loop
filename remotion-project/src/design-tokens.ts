@@ -76,3 +76,11 @@ export const device = tokens.device;
 export const chart = tokens.chart;
 
 export const showcase = tokens.showcase;
+
+export const radius = tokens.radius;
+
+export const shadow = tokens.shadow;
+
+export const easing = tokens.easing;
+
+export const breakpoints = tokens.breakpoints;

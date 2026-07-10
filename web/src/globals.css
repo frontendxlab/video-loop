@@ -2,6 +2,8 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ── Light theme (admin UI only) ────────────────────────────────────── */
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -31,7 +33,12 @@
   --sidebar-accent-foreground: oklch(0.205 0.042 265);
   --sidebar-border: oklch(0.922 0.004 286);
   --sidebar-ring: oklch(0.87 0.006 286);
+  /* ── Videoforge canonical token overrides (light) ── */
+  --vf-primary: #4A90D9;
+  --vf-secondary: #F59E0B;
 }
+
+/* ── Dark theme (aligned with canonical design-tokens.json) ──────────── */
 
 .dark {
   --background: oklch(0.145 0 0);
@@ -61,6 +68,36 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.269 0.015 286);
   --sidebar-ring: oklch(0.439 0.023 286);
+  /* ── Videoforge canonical tokens (dark, matches config/design-tokens.json) ── */
+  --vf-primary: #4A90D9;
+  --vf-secondary: #F59E0B;
+  --vf-background: #0F172A;
+  --vf-background-elevated: #162033;
+  --vf-surface: #1E293B;
+  --vf-text: #E5EEF8;
+  --vf-text-muted: #94A3B8;
+  --vf-text-subtle: rgba(229, 238, 248, 0.65);
+  --vf-accent: #38BDF8;
+  --vf-success: #22C55E;
+  --vf-warning: #F59E0B;
+  --vf-error: #F87171;
+  --vf-highlight: #FACC15;
+  --vf-chrome-border: rgba(148, 163, 184, 0.18);
+  --vf-chrome-panel: rgba(255, 255, 255, 0.04);
+  --vf-font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --vf-font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
+  --vf-font-heading: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --vf-radius-sm: 4px;
+  --vf-radius-md: 8px;
+  --vf-radius-lg: 12px;
+  --vf-radius-xl: 16px;
+  --vf-glass-bg: rgba(30, 41, 59, 0.6);
+  --vf-glass-border: rgba(255, 255, 255, 0.08);
+  --vf-glass-blur: 12px;
+  --vf-glass-radius: 16px;
+  --vf-easing-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --vf-easing-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --vf-easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @theme inline {
@@ -95,6 +132,19 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  /* ── Videoforge design token theme vars ── */
+  --color-vf-primary: var(--vf-primary);
+  --color-vf-secondary: var(--vf-secondary);
+  --color-vf-surface: var(--vf-surface);
+  --color-vf-text-muted: var(--vf-text-muted);
+  --color-vf-accent: var(--vf-accent);
+  --color-vf-success: var(--vf-success);
+  --color-vf-warning: var(--vf-warning);
+  --color-vf-error: var(--vf-error);
+  --color-vf-highlight: var(--vf-highlight);
+  --color-vf-chrome-border: var(--vf-chrome-border);
+  --font-family-vf-sans: var(--vf-font-sans);
+  --font-family-vf-mono: var(--vf-font-mono);
 }
 
 @layer base {
@@ -104,5 +154,28 @@
   body {
     @apply bg-background text-foreground;
     font-family: "Inter", system-ui, sans-serif;
+  }
+}
+
+/* ── Utility classes ───────────────────────────────────────────────── */
+
+@layer components {
+  .glass {
+    background: var(--vf-glass-bg);
+    backdrop-filter: blur(var(--vf-glass-blur));
+    -webkit-backdrop-filter: blur(var(--vf-glass-blur));
+    border: 1px solid var(--vf-glass-border);
+    border-radius: var(--vf-glass-radius);
+  }
+  .vf-surface {
+    background: var(--vf-surface);
+    border: 1px solid var(--vf-chrome-border);
+    border-radius: var(--vf-radius-lg);
+  }
+  .vf-text-gradient {
+    background: linear-gradient(135deg, var(--vf-primary), var(--vf-highlight));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 }

@@ -4,6 +4,7 @@ import rawTokens from "../../config/design-tokens.json";
 import {
   animotionTheme, chart, codeTheme, colors, device, fonts,
   glass, hud, remotionStyleDefaults, showcase, spacing,
+  radius, shadow, easing, breakpoints,
 } from "../src/design-tokens";
 
 describe("shared design tokens", () => {
@@ -141,5 +142,40 @@ describe("shared design tokens", () => {
     expect(showcase.accentGlow).toBe(s.accentGlow);
     expect(showcase.particle).toBe(s.particle);
     expect(showcase.sparkle).toBe(s.sparkle);
+  });
+
+  it("radius tokens match raw tokens", () => {
+    const r = rawTokens.radius;
+    expect(radius.sm).toBe(r.sm);
+    expect(radius.md).toBe(r.md);
+    expect(radius.lg).toBe(r.lg);
+    expect(radius.xl).toBe(r.xl);
+    expect(radius.full).toBe(r.full);
+  });
+
+  it("shadow tokens match raw tokens", () => {
+    const s = rawTokens.shadow;
+    expect(shadow.sm).toBe(s.sm);
+    expect(shadow.md).toBe(s.md);
+    expect(shadow.lg).toBe(s.lg);
+    expect(shadow.xl).toBe(s.xl);
+  });
+
+  it("easing tokens match raw tokens", () => {
+    const e = rawTokens.easing;
+    expect(easing.entrance).toBe(e.entrance);
+    expect(easing.exit).toBe(e.exit);
+    expect(easing.smooth).toBe(e.smooth);
+    expect(easing.spring).toBe(e.spring);
+    expect(easing.linear).toBe(e.linear);
+  });
+
+  it("breakpoints match raw tokens", () => {
+    const b = rawTokens.breakpoints;
+    expect(breakpoints.sm).toBe(b.sm);
+    expect(breakpoints.md).toBe(b.md);
+    expect(breakpoints.lg).toBe(b.lg);
+    expect(breakpoints.xl).toBe(b.xl);
+    expect(breakpoints.xxl).toBe(b.xxl);
   });
 });

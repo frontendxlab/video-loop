@@ -54,3 +54,19 @@ def chart_tokens() -> dict[str, Any]:
 
 def showcase_tokens() -> dict[str, Any]:
     return dict(load_design_tokens()["showcase"])
+
+
+def radius_tokens() -> dict[str, Any]:
+    return dict(load_design_tokens()["radius"])
+
+
+def shadow_tokens() -> dict[str, Any]:
+    return dict(load_design_tokens()["shadow"])
+
+
+def easing_tokens() -> dict[str, Any]:
+    return dict(load_design_tokens()["easing"])
+
+
+def breakpoint_tokens() -> dict[str, Any]:
+    return dict(load_design_tokens()["breakpoints"])
