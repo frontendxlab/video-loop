@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "description": "Stored animation templates for deterministic scene rendering. Each template targets a specific engine with parameterized code.",
+  "animations": [
+    {
+      "id": "manim-fade-up",
+      "name": "Manim Fade Up",
+      "description": "Elements fade in while translating upward",
+      "scene_kinds": ["title", "bullets", "outro"],
+      "engine": "manim",
+      "code": "self.play(\n    *[\n        FadeIn(obj, shift=UP * 0.3, run_time={duration})\n        for obj in {targets}\n    ],\n    rate_func={easing},\n)",
+      "parameters": [
+        {"key": "duration", "type": "number", "required": false, "default": 0.5, "description": "Animation duration in seconds"},
+        {"key": "easing", "type": "string", "required": false, "default": "rate_functions.ease_out_cubic", "description": "Easing function"}
+      ],
+      "version": 1,
+      "tags": ["entrance", "fade", "slide", "manim"]
+    },
+    {
+      "id": "manim-write-text",
+      "name": "Manim Write Text",
+      "description": "Text revealed with handwriting-style stroke animation",
+      "scene_kinds": ["title", "code", "bullets"],
+      "engine": "manim",
+      "code": "title_text = Text(\n    \"{text}\",\n    font=\"{font}\",\n    color=\"{color}\",\n    font_size={font_size},\n).to_edge(UP)\nself.play(\n    Write(title_text, run_time={duration}),\n    rate_func={easing},\n)",
+      "parameters": [
+        {"key": "text", "type": "string", "required": true, "description": "Text content"},
+        {"key": "color", "type": "string", "required": false, "default": "#E5EEF8", "description": "Text color"},
+        {"key": "font_size", "type": "number", "required": false, "default": 48, "description": "Font size in pt"},
+        {"key": "duration", "type": "number", "required": false, "default": 1.0, "description": "Write duration in seconds"},
+        {"key": "easing", "type": "string", "required": false, "default": "rate_functions.smooth", "description": "Easing function"}
+      ],
+      "version": 1,
+      "tags": ["entrance", "text", "write", "manim"]
+    },
+    {
+      "id": "manim-grow-from-center",
+      "name": "Manim Grow From Center",
+      "description": "Object scales from center point to full size",
+      "scene_kinds": ["diagram", "chart", "title"],
+      "engine": "manim",
+      "code": "self.play(\n    GrowFromCenter(\n        {target},\n        scale=0.0,\n        run_time={duration},\n        rate_func={easing},\n    ),\n)",
+      "parameters": [
+        {"key": "duration", "type": "number", "required": false, "default": 0.8, "description": "Grow duration in seconds"},
+        {"key": "easing", "type": "string", "required": false, "default": "rate_functions.ease_out_back", "description": "Easing function"}
+      ],
+      "version": 1,
+      "tags": ["entrance", "grow", "scale", "manim"]
+    },
+    {
+      "id": "manim-move-along-path",
+      "name": "Manim Move Along Path",
+      "description": "Object follows a parametric path (for timeline cursors, route lines)",
+      "scene_kinds": ["timeline", "map3d"],
+      "engine": "manim",
+      "code": "path = {path_definition}\nmarker = {marker_shape}.set_color(\"{color}\")\nself.add(marker)\nself.play(\n    MoveAlongPath(marker, path, run_time={duration}),\n    rate_func={easing},\n)",
+      "parameters": [
+        {"key": "duration", "type": "number", "required": false, "default": 2.0, "description": "Movement duration in seconds"},
+        {"key": "color", "type": "string", "required": false, "default": "#FACC15", "description": "Marker color"},
+        {"key": "easing", "type": "string", "required": false, "default": "rate_functions.linear", "description": "Easing function"}
+      ],
+      "version": 1,
+      "tags": ["move", "path", "cursor", "timeline", "manim"]
+    },
+    {
+      "id": "animotion-fade-up",
+      "name": "Animotion Fade Up",
+      "description": "Elements fade and translate upward via CSS animation",
+      "scene_kinds": ["title", "bullets", "generic"],
+      "engine": "animotion",
+      "code": ".{class_name} {{\n    animation: {name}-fade-up {duration}s {easing} {delay}s both;\n}}\n@keyframes {name}-fade-up {{\n    0% {{\n        opacity: 0;\n        transform: translateY({distance}px);\n    }}\n    100% {{\n        opacity: 1;\n        transform: translateY(0);\n    }}\n}}",
+      "parameters": [
+        {"key": "duration", "type": "number", "required": false, "default": 0.6, "description": "Animation duration in seconds"},
+        {"key": "delay", "type": "number", "required": false, "default": 0.0, "description": "Stagger delay in seconds"},
+        {"key": "distance", "type": "number", "required": false, "default": 30, "description": "Translate Y distance in px"},
+        {"key": "easing", "type": "string", "required": false, "default": "ease-out", "description": "CSS easing function"}
+      ],
+      "version": 1,
+      "tags": ["entrance", "fade", "slide", "css", "animotion"]
+    },
+    {
+      "id": "animotion-slide-in",
+      "name": "Animotion Slide In",
+      "description": "Elements slide in from specified direction",
+      "scene_kinds": ["comparison", "bullets", "generic"],
+      "engine": "animotion",
+      "code": ".{class_name} {{\n    animation: {name}-slide-{direction} {duration}s {easing} {delay}s both;\n}}\n@keyframes {name}-slide-{direction} {{\n    0% {{\n        opacity: 0;\n        transform: translate{direction_axis}({distance}px);\n    }}\n    100% {{\n        opacity: 1;\n        transform: translate{direction_axis}(0);\n    }}\n}}",
+      "parameters": [
+        {"key": "direction", "type": "string", "required": false, "default": "left", "description": "Slide direction (left, right, up, down)"},
+        {"key": "duration", "type": "number", "required": false, "default": 0.6, "description": "Animation duration in seconds"},
+        {"key": "delay", "type": "number", "required": false, "default": 0.0, "description": "Stagger delay in seconds"},
+        {"key": "distance", "type": "number", "required": false, "default": 40, "description": "Translate distance in px"},
+        {"key": "easing", "type": "string", "required": false, "default": "ease-out", "description": "CSS easing function"}
+      ],
+      "version": 1,
+      "tags": ["entrance", "slide", "css", "animotion"]
+    },
+    {
+      "id": "animotion-scale-in",
+      "name": "Animotion Scale In",
+      "description": "Elements scale from 0 to 1 with optional bounce",
+      "scene_kinds": ["title", "diagram", "chart"],
+      "engine": "animotion",
+      "code": ".{class_name} {{\n    animation: {name}-scale-in {duration}s {easing} {delay}s both;\n}}\n@keyframes {name}-scale-in {{\n    0% {{\n        opacity: 0;\n        transform: scale(0);\n    }}\n    {mid_pct}% {{\n        transform: scale({overshoot});\n    }}\n    100% {{\n        opacity: 1;\n        transform: scale(1);\n    }\n}}",
+      "parameters": [
+        {"key": "duration", "type": "number", "required": false, "default": 0.7, "description": "Animation duration in seconds"},
+        {"key": "delay", "type": "number", "required": false, "default": 0.0, "description": "Stagger delay in seconds"},
+        {"key": "overshoot", "type": "number", "required": false, "default": 1.1, "description": "Bounce overshoot scale"},
+        {"key": "easing", "type": "string", "required": false, "default": "cubic-bezier(0.34, 1.56, 0.64, 1)", "description": "CSS easing function"}
+      ],
+      "version": 1,
+      "tags": ["entrance", "scale", "bounce", "css", "animotion"]
+    },
+    {
+      "id": "animotion-stagger-children",
+      "name": "Animotion Stagger Children",
+      "description": "Children elements stagger-enter with cascading delays",
+      "scene_kinds": ["bullets", "code", "diagram"],
+      "engine": "animotion",
+      "code": ".{parent_class} > .{child_class} {{\n    opacity: 0;\n    animation: {name}-stagger-fade {duration}s {easing} calc({stagger} * var(--child-index, 0) * 1s) both;\n}}\n@keyframes {name}-stagger-fade {{\n    0% {{\n        opacity: 0;\n        transform: translateY({distance}px);\n    }}\n    100% {{\n        opacity: 1;\n        transform: translateY(0);\n    }\n}}",
+      "parameters": [
+        {"key": "duration", "type": "number", "required": false, "default": 0.5, "description": "Each child animation duration"},
+        {"key": "stagger", "type": "number", "required": false, "default": 0.15, "description": "Delay between each child in seconds"},
+        {"key": "distance", "type": "number", "required": false, "default": 20, "description": "Translate Y distance in px"},
+        {"key": "easing", "type": "string", "required": false, "default": "ease-out", "description": "CSS easing function"}
+      ],
+      "version": 1,
+      "tags": ["entrance", "stagger", "children", "list", "css", "animotion"]
+    },
+    {
+      "id": "remotion-fade-in",
+      "name": "Remotion Fade In",
+      "description": "React component fades in with spring physics",
+      "scene_kinds": ["title", "outro", "comparison", "generic"],
+      "engine": "remotion",
+      "code": "import { spring, useCurrentFrame, useVideoConfig } from 'remotion';\n\nexport const {name}: React.FC<{style?: React.CSSProperties}> = ({{ style }}) => {{\n  const frame = useCurrentFrame();\n  const {{ fps }} = useVideoConfig();\n  const progress = spring({{\n    frame,\n    fps,\n    config: {{ damping: {damping}, mass: {mass}, stiffness: {stiffness} }},\n  }});\n  return (\n    <div style={{\n      opacity: progress,\n      transform: `translateY(${{(1 - progress) * {distance}}}px)`,\n      ...style,\n    }} />\n  );\n}};",
+      "parameters": [
+        {"key": "damping", "type": "number", "required": false, "default": 12, "description": "Spring damping"},
+        {"key": "mass", "type": "number", "required": false, "default": 1, "description": "Spring mass"},
+        {"key": "stiffness", "type": "number", "required": false, "default": 100, "description": "Spring stiffness"},
+        {"key": "distance", "type": "number", "required": false, "default": 30, "description": "Translate Y distance in px"}
+      ],
+      "version": 1,
+      "tags": ["entrance", "fade", "spring", "react", "remotion"]
+    },
+    {
+      "id": "remotion-scale-in",
+      "name": "Remotion Scale In",
+      "description": "Component scales from 0 with spring bounce",
+      "scene_kinds": ["title", "diagram", "chart", "outro"],
+      "engine": "remotion",
+      "code": "import { spring, useCurrentFrame, useVideoConfig } from 'remotion';\n\nexport const {name}: React.FC<{{ style?: React.CSSProperties }}> = ({{ style }}) => {{\n  const frame = useCurrentFrame();\n  const {{ fps }} = useVideoConfig();\n  const progress = spring({{\n    frame,\n    fps,\n    config: {{ damping: {damping}, mass: {mass}, stiffness: {stiffness} }},\n  }});\n  return (\n    <div style={{\n      opacity: progress,\n      transform: `scale(${{progress}})`,\n      transformOrigin: '{origin}',\n      ...style,\n    }} />\n  );\n}};",
+      "parameters": [
+        {"key": "damping", "type": "number", "required": false, "default": 14, "description": "Spring damping"},
+        {"key": "mass", "type": "number", "required": false, "default": 0.8, "description": "Spring mass"},
+        {"key": "stiffness", "type": "number", "required": false, "default": 120, "description": "Spring stiffness"},
+        {"key": "origin", "type": "string", "required": false, "default": "center", "description": "Transform origin"}
+      ],
+      "version": 1,
+      "tags": ["entrance", "scale", "spring", "react", "remotion"]
+    },
+    {
+      "id": "remotion-slide-in",
+      "name": "Remotion Slide In",
+      "description": "Component slides from edge using spring physics",
+      "scene_kinds": ["comparison", "bullets", "generic"],
+      "engine": "remotion",
+      "code": "import { spring, useCurrentFrame, useVideoConfig } from 'remotion';\n\nexport const {name}: React.FC<{{ style?: React.CSSProperties }}> = ({{ style }}) => {{\n  const frame = useCurrentFrame();\n  const {{ fps }} = useVideoConfig();\n  const progress = spring({{\n    frame,\n    fps,\n    config: {{ damping: {damping}, mass: {mass}, stiffness: {stiffness} }},\n  }});\n  const translateMap: Record<string, string> = {{\n    left: `translateX(${{(1 - progress) * -{distance}}}px)`,\n    right: `translateX(${{(1 - progress) * {distance}}}px)`,\n    up: `translateY(${{(1 - progress) * -{distance}}}px)`,\n    down: `translateY(${{(1 - progress) * {distance}}}px)`,\n  }};\n  return (\n    <div style={{\n      opacity: progress,\n      transform: translateMap['{direction}'],\n      ...style,\n    }} />\n  );\n}};",
+      "parameters": [
+        {"key": "direction", "type": "string", "required": false, "default": "left", "description": "Slide direction"},
+        {"key": "distance", "type": "number", "required": false, "default": 50, "description": "Slide distance in px"},
+        {"key": "damping", "type": "number", "required": false, "default": 12, "description": "Spring damping"},
+        {"key": "mass", "type": "number", "required": false, "default": 1, "description": "Spring mass"},
+        {"key": "stiffness", "type": "number", "required": false, "default": 100, "description": "Spring stiffness"}
+      ],
+      "version": 1,
+      "tags": ["entrance", "slide", "spring", "react", "remotion"]
+    },
+    {
+      "id": "remotion-sequential-reveal",
+      "name": "Remotion Sequential Reveal",
+      "description": "Multiple child elements reveal sequentially with stagger",
+      "scene_kinds": ["bullets", "code", "diagram"],
+      "engine": "remotion",
+      "code": "import { spring, useCurrentFrame, useVideoConfig, interpolate } from 'remotion';\n\nexport const {name}: React.FC<{{\n  items: React.ReactNode[];\n  style?: React.CSSProperties;\n}}> = ({{ items, style }}) => {{\n  const frame = useCurrentFrame();\n  const {{ fps }} = useVideoConfig();\n  return (\n    <div style={{ ...style }}>\n      {{items.map((item, i) => {{\n        const itemFrame = frame - i * {stagger} * fps;\n        const progress = spring({{\n          frame: Math.max(0, itemFrame),\n          fps,\n          config: {{ damping: {damping}, mass: {mass}, stiffness: {stiffness} }},\n        }});\n        return (\n          <div key={{i}} style={{\n            opacity: progress,\n            transform: `translateY(${{(1 - progress) * {distance}}}px)`,\n          }}>\n            {{item}}\n          </div>\n        );\n      }})}}\n    </div>\n  );\n}};",
+      "parameters": [
+        {"key": "stagger", "type": "number", "required": false, "default": 0.15, "description": "Seconds between each item reveal"},
+        {"key": "distance", "type": "number", "required": false, "default": 20, "description": "Translate Y distance in px"},
+        {"key": "damping", "type": "number", "required": false, "default": 15, "description": "Spring damping"},
+        {"key": "mass", "type": "number", "required": false, "default": 1, "description": "Spring mass"},
+        {"key": "stiffness", "type": "number", "required": false, "default": 80, "description": "Spring stiffness"}
+      ],
+      "version": 1,
+      "tags": ["entrance", "stagger", "sequential", "react", "remotion"]
+    }
+  ]
+}

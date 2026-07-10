@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "description": "Stored prompt library for deterministic video generation. Each prompt encodes scene intent, engine hint, and variable slots.",
+  "prompts": [
+    {
+      "id": "hero-intro",
+      "name": "Cinematic Hero Intro",
+      "description": "Bold opening with particle field background, swooping camera, and hero typography",
+      "content": "Create cinematic hero intro with {title} as hero text. Background: animated particle field (density 0.3, speed 0.5). Camera: slow dolly-in over 3s. Typography: bold white title centered, subtitle below in muted color. Lighting: volumetric rays from upper-left. End frame holds for 1s before exit.",
+      "scene_kind": "title",
+      "engine_hint": "remotion",
+      "variables": ["title", "subtitle"],
+      "version": 1,
+      "tags": ["cinematic", "intro", "hero", "particles"]
+    },
+    {
+      "id": "code-walkthrough",
+      "name": "Code Walkthrough",
+      "description": "Syntax-highlighted code with line-by-line reveal and callout annotations",
+      "content": "Display {code} with {lang} syntax highlighting. Reveal one line at a time from top, each line fades up with 0.3s stagger. Current line highlighted with subtle left-border accent. Callout annotations appear on lines {highlight_lines} with brief description. Background: dark code surface with monospace font. Top: file path breadcrumb bar.",
+      "scene_kind": "code",
+      "engine_hint": "remotion",
+      "variables": ["code", "lang", "highlight_lines"],
+      "version": 1,
+      "tags": ["code", "walkthrough", "tutorial", "syntax"]
+    },
+    {
+      "id": "data-insight",
+      "name": "Data Insight",
+      "description": "Animated chart with axis labels, data points, and trend callout",
+      "content": "Generate animated {chart_type} chart showing {data_series}. X-axis: {x_label}. Y-axis: {y_label}. Animate: bars/line grow from baseline over 2s with spring easing. Data points: each point appears with a brief scale-in pulse at 0.1s stagger. Trend line: dashed overlay animates left-to-right. Callout: highest/lowest value highlighted with annotation text. Background: chart theme with grid lines at 25% opacity.",
+      "scene_kind": "chart",
+      "engine_hint": "manim",
+      "variables": ["chart_type", "data_series", "x_label", "y_label"],
+      "version": 1,
+      "tags": ["chart", "data", "insight", "animation"]
+    },
+    {
+      "id": "comparison-split",
+      "name": "Comparison Split",
+      "description": "Side-by-side comparison with synchronized entrance and highlight differences",
+      "content": "Side-by-side comparison with {left_title} on left and {right_title} on right. Vertical divider line at center. Both panels: slide in from their respective edges over 0.8s with ease-out. Content: {left_content} and {right_content} with staggered fade-up of child elements. Highlight differences: elements that differ pulse briefly in accent color. Footer: comparison insight text fades in at 1.5s.",
+      "scene_kind": "comparison",
+      "engine_hint": "remotion",
+      "variables": ["left_title", "right_title", "left_content", "right_content"],
+      "version": 1,
+      "tags": ["comparison", "split", "side-by-side", "diff"]
+    },
+    {
+      "id": "timeline-story",
+      "name": "Timeline Story",
+      "description": "Horizontal timeline with milestone dots, connecting line, and cursor traversal",
+      "content": "Create horizontal timeline with {milestones} events. Horizontal axis: {axis_label} below. Animate: connecting line draws left-to-right over 2s. Milestone dots: each dot appears as cursor reaches it with a bounce scale-in. Milestone labels: fade up below each dot with 0.2s delay after dot. Cursor: small diamond marker moves along line, leaves subtle glow trail. Highlight: current milestone pulses gently.",
+      "scene_kind": "timeline",
+      "engine_hint": "manim",
+      "variables": ["milestones", "axis_label"],
+      "version": 1,
+      "tags": ["timeline", "story", "history", "milestones"]
+    },
+    {
+      "id": "outro-cta",
+      "name": "Outro Call-to-Action",
+      "description": "Closing screen with brand, social links, and call-to-action button",
+      "content": "Closing screen with dark gradient background. Top: {brand_name} logo fades in at 60% opacity. Center: {cta_text} in large bold text, scales up from 0.8 to 1.0 over 1s with elastic easing. Below: {social_links} as icon row, staggered slide-up at 0.15s intervals. Bottom: {tagline} in small muted text, crossfades in at end. Duration: 4s total. Hold final frame for 1s.",
+      "scene_kind": "outro",
+      "engine_hint": "remotion",
+      "variables": ["brand_name", "cta_text", "social_links", "tagline"],
+      "version": 1,
+      "tags": ["outro", "cta", "closing", "brand"]
+    }
+  ]
+}
