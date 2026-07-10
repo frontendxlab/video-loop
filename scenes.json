@@ -1,8 +1,563 @@
-[
-  {
-    "type": "title",
-    "title": "Context Management",
-    "duration": 180,
-    "text": "Welcome to Context Management."
-  }
-]
+{
+  "meta": {
+    "title": "Claude Certified Architect - Domain 1: Fundamentals",
+    "fps": 30,
+    "total_frames": 18000,
+    "duration_seconds": 600,
+    "duration_display": "10:00",
+    "voice": "alba",
+    "style": {
+      "primaryColor": "#6C63FF",
+      "font": "Inter",
+      "codeTheme": "github-dark"
+    }
+  },
+  "scenes": [
+    {
+      "index": 0,
+      "type": "title",
+      "title": "Claude Certified Architect",
+      "subtitle": "Domain 1: Fundamentals",
+      "duration_frames": 300,
+      "start_frame": 0,
+      "animation": {
+        "entry": "spring-slide-up",
+        "entry_duration_frames": 20,
+        "elements": ["title", "subtitle"]
+      },
+      "narration": "Welcome to the Claude Certified Architect exam preparation. This video covers Domain 1: Fundamentals — the foundation for understanding Claude AI and building production applications."
+    },
+    {
+      "index": 1,
+      "type": "bullet",
+      "points": [
+        "Understand Claude architecture and model capabilities",
+        "Master prompt engineering fundamentals and patterns",
+        "Learn context window management strategies",
+        "Implement safety, reliability, and error handling"
+      ],
+      "duration_frames": 540,
+      "start_frame": 300,
+      "animation": {
+        "entry": "staggered-slide-left",
+        "entry_duration_frames": 30,
+        "stagger_delay_frames": 8
+      },
+      "narration": "Domain one covers four key areas. You will learn Claude architecture and capabilities, master prompt engineering fundamentals, understand context window management, and implement safety and reliability patterns for production applications."
+    },
+    {
+      "index": 2,
+      "type": "title",
+      "title": "Claude Architecture Overview",
+      "subtitle": "Understanding the Foundation",
+      "duration_frames": 180,
+      "start_frame": 840,
+      "animation": {
+        "entry": "fade-in",
+        "entry_duration_frames": 15
+      },
+      "narration": "First, let us understand the architecture that powers Claude."
+    },
+    {
+      "index": 3,
+      "type": "bullet",
+      "points": [
+        "Large language model trained on diverse text data",
+        "Constitutional AI for safety-aligned responses",
+        "Contextual understanding across long documents",
+        "Multi-turn conversation with memory within context window",
+        "Tool use and function calling for external integration"
+      ],
+      "duration_frames": 720,
+      "start_frame": 1020,
+      "animation": {
+        "entry": "staggered-fade-up",
+        "entry_duration_frames": 35,
+        "stagger_delay_frames": 6
+      },
+      "narration": "Claude is a large language model trained on diverse text data using Constitutional AI for safety alignment. It excels at contextual understanding across long documents, supports multi-turn conversation within a large context window, and provides tool use capabilities for external system integration."
+    },
+    {
+      "index": 4,
+      "type": "diagram",
+      "config": {
+        "nodes": [
+          {"id": "input", "label": "User Input", "position": {"row": 0, "col": 0}},
+          {"id": "tokenizer", "label": "Tokenizer", "position": {"row": 0, "col": 1}},
+          {"id": "model", "label": "Claude Model", "position": {"row": 0, "col": 2}},
+          {"id": "output", "label": "Response", "position": {"row": 0, "col": 3}},
+          {"id": "safety", "label": "Safety Layer", "position": {"row": 1, "col": 1}},
+          {"id": "context", "label": "Context Window", "position": {"row": 1, "col": 2}}
+        ]
+      },
+      "duration_frames": 600,
+      "start_frame": 1740,
+      "animation": {
+        "entry": "scale-fade",
+        "entry_duration_frames": 25
+      },
+      "narration": "The architecture follows a pipeline: user input is tokenized, processed through the model with safety constraints, and a response is generated. The context window holds conversation history and reference material."
+    },
+    {
+      "index": 5,
+      "type": "bullet",
+      "points": [
+        "Messages API with three conversation roles",
+        "Streaming responses for real-time applications",
+        "Token counting and cost estimation",
+        "Extended thinking for complex reasoning tasks"
+      ],
+      "duration_frames": 600,
+      "start_frame": 2340,
+      "animation": {
+        "entry": "staggered-slide-left",
+        "entry_duration_frames": 30,
+        "stagger_delay_frames": 8
+      },
+      "narration": "Key capabilities include the Messages API with System, User, and Assistant roles, streaming responses for real-time applications, token counting and cost estimation, and extended thinking for complex reasoning tasks."
+    },
+    {
+      "index": 6,
+      "type": "title",
+      "title": "Message Structure",
+      "subtitle": "System, User, and Assistant Roles",
+      "duration_frames": 180,
+      "start_frame": 2940,
+      "animation": {
+        "entry": "fade-in",
+        "entry_duration_frames": 15
+      },
+      "narration": "Now let us examine the message structure that defines all Claude interactions."
+    },
+    {
+      "index": 7,
+      "type": "code",
+      "code": "System: You are a helpful coding assistant.\nYou specialize in Python and JavaScript.\n\nUser: Write a function to reverse a linked list.\n\nAssistant: Here is a Python implementation:\n\ndef reverse_linked_list(head):\n    prev = None\n    current = head\n    while current:\n        next_node = current.next\n        current.next = prev\n        prev = current\n        current = next_node\n    return prev",
+      "lang": "text",
+      "highlightLines": [],
+      "duration_frames": 840,
+      "start_frame": 3120,
+      "animation": {
+        "entry": "typewriter",
+        "entry_duration_frames": 60
+      },
+      "narration": "The Messages API uses three roles. The System message sets behavior and constraints. User messages contain requests or questions. Assistant messages contain model responses. This role structure enables natural multi-turn conversations."
+    },
+    {
+      "index": 8,
+      "type": "bullet",
+      "points": [
+        "System: Sets behavior, tone, and constraints",
+        "User: Contains the actual request or question",
+        "Assistant: Model-generated response",
+        "Messages array preserves conversation order"
+      ],
+      "duration_frames": 600,
+      "start_frame": 3960,
+      "animation": {
+        "entry": "staggered-fade-up",
+        "entry_duration_frames": 30,
+        "stagger_delay_frames": 6
+      },
+      "narration": "The System role sets behavior and constraints for the model. User messages contain requests. Assistant messages are model responses. Together they form a messages array that preserves conversation order and context."
+    },
+    {
+      "index": 9,
+      "type": "code",
+      "code": "messages = [\n    {\"role\": \"system\", \"content\": \"You are a Python expert.\"},\n    {\"role\": \"user\", \"content\": \"Explain decorators.\"},\n    {\"role\": \"assistant\", \"content\": \"Decorators modify functions.\"},\n    {\"role\": \"user\", \"content\": \"Give an example.\"},\n]",
+      "lang": "python",
+      "highlightLines": [],
+      "duration_frames": 900,
+      "start_frame": 4560,
+      "animation": {
+        "entry": "typewriter",
+        "entry_duration_frames": 45
+      },
+      "narration": "Here is a multi-turn conversation example. Each turn adds a message to the array. The model sees the full history and maintains context across turns. This enables natural back-and-forth interaction."
+    },
+    {
+      "index": 10,
+      "type": "title",
+      "title": "Prompt Engineering",
+      "subtitle": "Fundamentals and Patterns",
+      "duration_frames": 180,
+      "start_frame": 5460,
+      "animation": {
+        "entry": "fade-in",
+        "entry_duration_frames": 15
+      },
+      "narration": "Prompt engineering is essential for getting reliable, high-quality responses from Claude."
+    },
+    {
+      "index": 11,
+      "type": "bullet",
+      "points": [
+        "Clear and specific instructions yield better results",
+        "System prompt defines behavior and constraints",
+        "Few-shot examples improve output consistency",
+        "Chain-of-thought prompting enhances reasoning",
+        "Role prompting sets expert context"
+      ],
+      "duration_frames": 720,
+      "start_frame": 5640,
+      "animation": {
+        "entry": "staggered-slide-left",
+        "entry_duration_frames": 35,
+        "stagger_delay_frames": 6
+      },
+      "narration": "Prompt engineering fundamentals include giving clear and specific instructions, using system prompts to define behavior, providing few-shot examples for consistency, using chain-of-thought prompting for complex reasoning, and applying role prompting to set expert context."
+    },
+    {
+      "index": 12,
+      "type": "code",
+      "code": "SYSTEM_PROMPT = \"\"\"You are a senior software architect.\nAnalyze code changes and provide:\n1. Summary of changes\n2. Potential risks\n3. Performance impact\n4. Testing recommendations\n\nBe concise and specific.\"\"\"",
+      "lang": "python",
+      "highlightLines": [1, 6],
+      "duration_frames": 720,
+      "start_frame": 6360,
+      "animation": {
+        "entry": "typewriter",
+        "entry_duration_frames": 40
+      },
+      "narration": "Here is an effective system prompt. It defines an expert role, specifies output structure, and sets quality expectations. The model adopts this persona and follows the requested format consistently."
+    },
+    {
+      "index": 13,
+      "type": "bullet",
+      "points": [
+        "Zero-shot: Direct instruction without examples",
+        "Few-shot: Provide 2-5 examples for pattern matching",
+        "Chain-of-thought: Step-by-step reasoning",
+        "XML tags: Structure complex prompts with delimiters",
+        "Turn-by-turn: Break complex tasks into steps"
+      ],
+      "duration_frames": 840,
+      "start_frame": 7080,
+      "animation": {
+        "entry": "staggered-fade-up",
+        "entry_duration_frames": 35,
+        "stagger_delay_frames": 6
+      },
+      "narration": "Key prompt patterns include zero-shot for direct instructions, few-shot with examples for consistency, chain-of-thought for step-by-step reasoning, XML tags for structured prompts, and turn-by-turn decomposition of complex tasks into manageable steps."
+    },
+    {
+      "index": 14,
+      "type": "title",
+      "title": "Context Window Management",
+      "subtitle": "Maximizing the 200K Context",
+      "duration_frames": 180,
+      "start_frame": 7920,
+      "animation": {
+        "entry": "fade-in",
+        "entry_duration_frames": 15
+      },
+      "narration": "Claude offers a 200-thousand token context window. Managing this effectively is critical for cost and quality."
+    },
+    {
+      "index": 15,
+      "type": "code",
+      "code": "# Context window strategy\n# 1. Place most important content last\n# 2. Use summaries for long documents\n# 3. Trim conversation history strategically\n# 4. Leverage context caching for static content\n\nasync def prepare_context(docs, history):\n    summary = summarize_long_docs(docs)\n    recent = history[-10:]  # keep last 10 turns\n    return f\"Context:\\n{summary}\\n\\nRecent:\\n{recent}\"",
+      "lang": "python",
+      "highlightLines": [2, 3, 4, 5],
+      "duration_frames": 720,
+      "start_frame": 8100,
+      "animation": {
+        "entry": "typewriter",
+        "entry_duration_frames": 40
+      },
+      "narration": "Effective context window management involves placing important content near the end where attention is strongest, using summaries for long documents, trimming conversation history, and using context caching for static reference material that repeats across requests."
+    },
+    {
+      "index": 16,
+      "type": "bullet",
+      "points": [
+        "Claude recalls best from content near the end",
+        "Summarize long reference material",
+        "Trim old conversation turns when context fills",
+        "Context caching reduces costs for repeated content",
+        "Monitor token usage to stay within limits"
+      ],
+      "duration_frames": 720,
+      "start_frame": 8820,
+      "animation": {
+        "entry": "staggered-slide-left",
+        "entry_duration_frames": 30,
+        "stagger_delay_frames": 6
+      },
+      "narration": "Claude recalls information best from content near the end of the context window. Summarize long documents, trim old conversation turns strategically, use context caching for repeated content to reduce costs, and always monitor token usage."
+    },
+    {
+      "index": 17,
+      "type": "title",
+      "title": "Messages API",
+      "subtitle": "Integration and Usage",
+      "duration_frames": 180,
+      "start_frame": 9540,
+      "animation": {
+        "entry": "fade-in",
+        "entry_duration_frames": 15
+      },
+      "narration": "Now let us explore the Messages API in detail, starting with a basic integration."
+    },
+    {
+      "index": 18,
+      "type": "code",
+      "code": "import anthropic\n\nclient = anthropic.Anthropic()\n\nresponse = client.messages.create(\n    model=\"claude-sonnet-4-20250514\",\n    max_tokens=1024,\n    system=\"You are a helpful assistant.\",\n    messages=[\n        {\"role\": \"user\", \"content\": \"Hello, Claude!\"}\n    ]\n)\n\nprint(response.content[0].text)",
+      "lang": "python",
+      "highlightLines": [1, 3, 5, 6, 7, 10, 11],
+      "duration_frames": 840,
+      "start_frame": 9720,
+      "animation": {
+        "entry": "typewriter",
+        "entry_duration_frames": 50
+      },
+      "narration": "Here is a basic Messages API call using the Python SDK. First import the Anthropic library and create a client. Then call messages.create with your model, max tokens, system prompt, and messages array. The response contains content blocks with the model reply."
+    },
+    {
+      "index": 19,
+      "type": "code",
+      "code": "import anthropic\n\nclient = anthropic.Anthropic()\n\nwith client.messages.stream(\n    model=\"claude-sonnet-4-20250514\",\n    max_tokens=1024,\n    messages=[{\"role\": \"user\", \"content\": \"Write a poem\"}]\n) as stream:\n    for text in stream.text_stream:\n        print(text, end=\"\", flush=True)",
+      "lang": "python",
+      "highlightLines": [5, 10, 11],
+      "duration_frames": 720,
+      "start_frame": 10560,
+      "animation": {
+        "entry": "typewriter",
+        "entry_duration_frames": 40
+      },
+      "narration": "Streaming responses enable real-time output as the model generates. Use the messages.stream method and iterate over text_stream. This provides a better user experience with lower perceived latency and allows users to see response content as it is generated."
+    },
+    {
+      "index": 20,
+      "type": "bullet",
+      "points": [
+        "Count input and output tokens for cost estimation",
+        "Monitor token usage per request and per session",
+        "Set max_tokens to control response length",
+        "Use streaming for real-time user experience"
+      ],
+      "duration_frames": 600,
+      "start_frame": 11280,
+      "animation": {
+        "entry": "staggered-fade-up",
+        "entry_duration_frames": 25,
+        "stagger_delay_frames": 7
+      },
+      "narration": "Token counting is essential for cost management. Count both input and output tokens per request. Set max_tokens to control response length and prevent runaway generation. Use streaming to improve perceived performance."
+    },
+    {
+      "index": 21,
+      "type": "code",
+      "code": "import anthropic\nfrom anthropic import APIError, APITimeoutError\n\nclient = anthropic.Anthropic()\n\ntry:\n    response = client.messages.create(\n        model=\"claude-sonnet-4-20250514\",\n        max_tokens=1024,\n        messages=[{\"role\": \"user\", \"content\": prompt}]\n    )\nexcept APITimeoutError:\n    print(\"Request timed out, retrying...\")\nexcept APIError as e:\n    print(f\"API error: {e.status_code} - {e.message}\")\nexcept Exception as e:\n    print(f\"Unexpected error: {e}\")",
+      "lang": "python",
+      "highlightLines": [2, 7, 12, 13, 14, 15],
+      "duration_frames": 600,
+      "start_frame": 11880,
+      "animation": {
+        "entry": "typewriter",
+        "entry_duration_frames": 35
+      },
+      "narration": "Error handling is critical for production applications. Catch APITimeoutError for network issues, APIError for server-side errors with specific status codes, and always have a fallback for unexpected exceptions. Implement retry logic with exponential backoff."
+    },
+    {
+      "index": 22,
+      "type": "title",
+      "title": "Advanced Features",
+      "subtitle": "Extended Thinking, Vision, Tool Use, Caching",
+      "duration_frames": 180,
+      "start_frame": 12480,
+      "animation": {
+        "entry": "fade-in",
+        "entry_duration_frames": 15
+      },
+      "narration": "Claude provides several advanced features for complex applications."
+    },
+    {
+      "index": 23,
+      "type": "code",
+      "code": "import anthropic\n\nclient = anthropic.Anthropic()\n\nresponse = client.messages.create(\n    model=\"claude-sonnet-4-20250514\",\n    max_tokens=2048,\n    thinking={\n        \"type\": \"enabled\",\n        \"budget_tokens\": 1024\n    },\n    messages=[{\"role\": \"user\", \"content\": complex_prompt}]\n)\n\nprint(response.content[0].thinking)\nprint(response.content[1].text)",
+      "lang": "python",
+      "highlightLines": [6, 7, 8, 9, 10, 12, 14],
+      "duration_frames": 720,
+      "start_frame": 12660,
+      "animation": {
+        "entry": "typewriter",
+        "entry_duration_frames": 45
+      },
+      "narration": "Extended thinking enables Claude to reason step-by-step before responding. Enable it by adding a thinking block with a budget_tokens parameter. The response contains both the thinking trace and the final answer. Use this for complex math, logic, and analysis tasks."
+    },
+    {
+      "index": 24,
+      "type": "code",
+      "code": "import anthropic\nimport base64\n\nclient = anthropic.Anthropic()\n\nwith open(\"architecture.png\", \"rb\") as f:\n    image_data = base64.b64encode(f.read()).decode()\n\nresponse = client.messages.create(\n    model=\"claude-sonnet-4-20250514\",\n    max_tokens=1024,\n    messages=[{\n        \"role\": \"user\",\n        \"content\": [\n            {\"type\": \"image\", \"source\": {\n                \"type\": \"base64\",\n                \"media_type\": \"image/png\",\n                \"data\": image_data\n            }},\n            {\"type\": \"text\", \"text\": \"Explain this diagram\"}\n        ]\n    }]\n)",
+      "lang": "python",
+      "highlightLines": [12, 13, 14, 15, 16, 17, 18, 22],
+      "duration_frames": 660,
+      "start_frame": 13380,
+      "animation": {
+        "entry": "typewriter",
+        "entry_duration_frames": 50
+      },
+      "narration": "Vision capabilities allow Claude to analyze images. Pass image content as part of the user message using a content array with image and text blocks. Encode the image as base64 and specify the media type. Claude can describe diagrams, read screenshots, and analyze visual data."
+    },
+    {
+      "index": 25,
+      "type": "code",
+      "code": "import anthropic\n\nclient = anthropic.Anthropic()\n\ntools = [\n    {\n        \"name\": \"get_weather\",\n        \"description\": \"Get current weather\",\n        \"input_schema\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"location\": {\"type\": \"string\"}\n            },\n            \"required\": [\"location\"]\n        }\n    }\n]\n\nresponse = client.messages.create(\n    model=\"claude-sonnet-4-20250514\",\n    max_tokens=1024,\n    tools=tools,\n    messages=[{\"role\": \"user\", \"content\": \"Weather in Tokyo?\"}]\n)\n\n# Claude returns tool_use content block\nif response.stop_reason == \"tool_use\":\n    tool_input = response.content[0].input\n    result = call_function(tool_input)\n    print(result)",
+      "lang": "python",
+      "highlightLines": [5, 6, 7, 8, 9, 10, 11, 12, 24, 26, 27, 28],
+      "duration_frames": 900,
+      "start_frame": 14040,
+      "animation": {
+        "entry": "typewriter",
+        "entry_duration_frames": 55
+      },
+      "narration": "Tool use lets Claude call external functions. Define tools with a name, description, and JSON Schema input specification. Claude decides when to use a tool and returns a tool_use content block. Your application executes the function and returns results to Claude for the final response."
+    },
+    {
+      "index": 26,
+      "type": "code",
+      "code": "import anthropic\n\nclient = anthropic.Anthropic()\n\nresponse = client.messages.create(\n    model=\"claude-sonnet-4-20250514\",\n    max_tokens=1024,\n    extra_headers={\n        \"anthropic-beta\": \"prompt-caching-2025-07-31\"\n    },\n    messages=[{\n        \"role\": \"user\",\n        \"content\": [\n            {\n                \"type\": \"text\",\n                \"text\": LONG_SYSTEM_PROMPT,\n                \"cache_control\": {\"type\": \"ephemeral\"}\n            },\n            {\"type\": \"text\", \"text\": user_query}\n        ]\n    }]\n)\n\nprint(f\"Cache hit: {response.cache_hit}\")",
+      "lang": "python",
+      "highlightLines": [7, 8, 9, 15, 16, 17, 18, 22],
+      "duration_frames": 600,
+      "start_frame": 14940,
+      "animation": {
+        "entry": "typewriter",
+        "entry_duration_frames": 40
+      },
+      "narration": "Context caching reduces latency and cost for repeated content. Mark static content blocks with cache_control set to ephemeral. The cache persists for five minutes. Subsequent requests reuse cached content instead of reprocessing it, saving time and tokens."
+    },
+    {
+      "index": 27,
+      "type": "bullet",
+      "points": [
+        "Extended thinking for step-by-step reasoning",
+        "Vision for image analysis and understanding",
+        "Tool use for external API integration",
+        "Context caching for cost optimization",
+        "Combine features for powerful applications"
+      ],
+      "duration_frames": 360,
+      "start_frame": 15540,
+      "animation": {
+        "entry": "staggered-fade-up",
+        "entry_duration_frames": 25,
+        "stagger_delay_frames": 5
+      },
+      "narration": "These advanced features combine for powerful applications. Extended thinking for reasoning, vision for image understanding, tool use for external integration, and context caching for cost optimization."
+    },
+    {
+      "index": 28,
+      "type": "title",
+      "title": "Best Practices",
+      "subtitle": "Production-Ready Applications",
+      "duration_frames": 180,
+      "start_frame": 15900,
+      "animation": {
+        "entry": "fade-in",
+        "entry_duration_frames": 15
+      },
+      "narration": "Let us review best practices for building production applications with Claude."
+    },
+    {
+      "index": 29,
+      "type": "bullet",
+      "points": [
+        "Always validate and sanitize user inputs",
+        "Implement rate limiting and retry logic",
+        "Monitor token usage and set budget alerts",
+        "Use system prompts for safety guardrails",
+        "Test with diverse inputs for edge cases"
+      ],
+      "duration_frames": 600,
+      "start_frame": 16080,
+      "animation": {
+        "entry": "staggered-slide-left",
+        "entry_duration_frames": 30,
+        "stagger_delay_frames": 6
+      },
+      "narration": "Production best practices include validating user inputs, implementing rate limiting and retry logic, monitoring token usage with budget alerts, using system prompts for safety guardrails, and testing with diverse inputs to handle edge cases."
+    },
+    {
+      "index": 30,
+      "type": "code",
+      "code": "import anthropic\nfrom anthropic import APIError\nimport time\n\nclient = anthropic.Anthropic()\n\nMAX_RETRIES = 3\n\ndef call_with_retry(prompt):\n    for attempt in range(MAX_RETRIES):\n        try:\n            return client.messages.create(\n                model=\"claude-sonnet-4-20250514\",\n                max_tokens=1024,\n                messages=[{\"role\": \"user\", \"content\": prompt}]\n            )\n        except APIError as e:\n            if e.status_code >= 500 and attempt < MAX_RETRIES - 1:\n                time.sleep(2 ** attempt)\n                continue\n            raise",
+      "lang": "python",
+      "highlightLines": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+      "duration_frames": 420,
+      "start_frame": 16680,
+      "animation": {
+        "entry": "typewriter",
+        "entry_duration_frames": 30
+      },
+      "narration": "Here is a production-ready pattern with retry logic. Retry on server errors with exponential backoff. Set a maximum retry count to prevent infinite loops. This ensures resilience against transient failures."
+    },
+    {
+      "index": 31,
+      "type": "bullet",
+      "points": [
+        "Claude architecture provides powerful LLM capabilities",
+        "Message structure enables natural conversation flow",
+        "Prompt engineering patterns improve output quality",
+        "Context management optimizes cost and performance",
+        "Advanced features extend Claude's capabilities"
+      ],
+      "duration_frames": 540,
+      "start_frame": 17100,
+      "animation": {
+        "entry": "staggered-fade-up",
+        "entry_duration_frames": 30,
+        "stagger_delay_frames": 6
+      },
+      "narration": "To summarize, Claude architecture provides powerful LLM capabilities. Message structure enables natural conversation flow. Prompt engineering patterns improve output quality. Context management optimizes cost and performance. Advanced features extend Claude's capabilities for complex applications."
+    },
+    {
+      "index": 32,
+      "type": "outro",
+      "title": "Master the Fundamentals",
+      "cta": "Continue to Domain 2 for Advanced Topics",
+      "duration_frames": 360,
+      "start_frame": 17640,
+      "animation": {
+        "entry": "fade-in-center",
+        "entry_duration_frames": 20
+      },
+      "narration": "You have completed Domain 1: Fundamentals. Master these concepts and continue to Domain 2 for advanced topics. Good luck with your Claude Certified Architect certification journey."
+    }
+  ],
+  "transitions": [
+    {"from": 0, "to": 1, "type": "fade", "duration_frames": 15, "easing": "ease-in-out"},
+    {"from": 1, "to": 2, "type": "fade", "duration_frames": 15, "easing": "ease-in-out"},
+    {"from": 2, "to": 3, "type": "slide", "duration_frames": 20, "easing": "ease-out"},
+    {"from": 3, "to": 4, "type": "wipe", "duration_frames": 15, "easing": "ease-in-out"},
+    {"from": 4, "to": 5, "type": "dissolve", "duration_frames": 10, "easing": "ease-in-out"},
+    {"from": 5, "to": 6, "type": "fade", "duration_frames": 15, "easing": "ease-in-out"},
+    {"from": 6, "to": 7, "type": "slide", "duration_frames": 20, "easing": "ease-out"},
+    {"from": 7, "to": 8, "type": "dissolve", "duration_frames": 10, "easing": "ease-in-out"},
+    {"from": 8, "to": 9, "type": "slide", "duration_frames": 20, "easing": "ease-out"},
+    {"from": 9, "to": 10, "type": "fade", "duration_frames": 15, "easing": "ease-in-out"},
+    {"from": 10, "to": 11, "type": "slide", "duration_frames": 20, "easing": "ease-out"},
+    {"from": 11, "to": 12, "type": "wipe", "duration_frames": 15, "easing": "ease-in-out"},
+    {"from": 12, "to": 13, "type": "dissolve", "duration_frames": 10, "easing": "ease-in-out"},
+    {"from": 13, "to": 14, "type": "fade", "duration_frames": 15, "easing": "ease-in-out"},
+    {"from": 14, "to": 15, "type": "slide", "duration_frames": 20, "easing": "ease-out"},
+    {"from": 15, "to": 16, "type": "dissolve", "duration_frames": 10, "easing": "ease-in-out"},
+    {"from": 16, "to": 17, "type": "fade", "duration_frames": 15, "easing": "ease-in-out"},
+    {"from": 17, "to": 18, "type": "slide", "duration_frames": 20, "easing": "ease-out"},
+    {"from": 18, "to": 19, "type": "wipe", "duration_frames": 15, "easing": "ease-in-out"},
+    {"from": 19, "to": 20, "type": "dissolve", "duration_frames": 10, "easing": "ease-in-out"},
+    {"from": 20, "to": 21, "type": "slide", "duration_frames": 20, "easing": "ease-out"},
+    {"from": 21, "to": 22, "type": "fade", "duration_frames": 15, "easing": "ease-in-out"},
+    {"from": 22, "to": 23, "type": "slide", "duration_frames": 20, "easing": "ease-out"},
+    {"from": 23, "to": 24, "type": "slide", "duration_frames": 20, "easing": "ease-out"},
+    {"from": 24, "to": 25, "type": "slide", "duration_frames": 20, "easing": "ease-out"},
+    {"from": 25, "to": 26, "type": "slide", "duration_frames": 20, "easing": "ease-out"},
+    {"from": 26, "to": 27, "type": "dissolve", "duration_frames": 10, "easing": "ease-in-out"},
+    {"from": 27, "to": 28, "type": "fade", "duration_frames": 15, "easing": "ease-in-out"},
+    {"from": 28, "to": 29, "type": "slide", "duration_frames": 20, "easing": "ease-out"},
+    {"from": 29, "to": 30, "type": "wipe", "duration_frames": 15, "easing": "ease-in-out"},
+    {"from": 30, "to": 31, "type": "dissolve", "duration_frames": 10, "easing": "ease-in-out"},
+    {"from": 31, "to": 32, "type": "fade", "duration_frames": 15, "easing": "ease-in-out"}
+  ]
+}
