@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import shutil
 import subprocess
 from dataclasses import asdict
 from pathlib import Path
@@ -135,7 +136,17 @@ def _overlay_position_for_scene(scene: Any, is_ir: bool = False) -> str:
     Center overlays (CTA) stay centered.
     """
     if is_ir:
-        return "center"  # default for overlay-cta
+        from videoforge.engine.ir import SceneKind
+        payload = scene.payload_dict()
+        position = payload.get("position", "")
+        if position in _OVERLAY_POSITIONS:
+            return position
+        if scene.kind in (SceneKind.OVERLAY_CTA,):
+            return "center"
+        return "center"
+    position = getattr(scene, "position", "")
+    if position in _OVERLAY_POSITIONS:
+        return position
     return "center"
 
 
@@ -225,8 +236,7 @@ def _mux_audio_track(
         raise RuntimeError(
             f"Audio mux failed for scene {index}: {(result.stderr or '')[-300:]}"
         )
-    import shutil as _sh
-    _sh.move(str(muxed), str(output_path))
+    shutil.move(str(muxed), str(output_path))
 
 
 def render_scenes(
@@ -269,7 +279,6 @@ def render_scenes(
         if src.exists():
             dest = public_audio / src.name
             if not dest.exists():
-                import shutil
                 shutil.copy2(src, dest)
 
     rendered: list[str] = []
@@ -311,7 +320,6 @@ def render_scenes(
             if result["success"] and result["video_path"]:
                 src = Path(result["video_path"])
                 if src != output_path:
-                    import shutil
                     shutil.copy2(str(src), str(output_path))
 
                 track = _get_track(video, i)
@@ -343,7 +351,6 @@ def render_scenes(
             if result["success"] and result["video_path"]:
                 src = Path(result["video_path"])
                 if src != output_path:
-                    import shutil
                     shutil.copy2(str(src), str(output_path))
 
                 track = _get_track(video, i)
@@ -477,7 +484,6 @@ def _render_overlay_composite(
             raise RuntimeError(f"Overlay scene {i} Manim render failed: {result.get('log', '')[-300:]}")
         src = Path(result["video_path"])
         if src != overlay_path:
-            import shutil
             shutil.copy2(str(src), str(overlay_path))
     elif engine == Engine.ANIMOTION:
         from videoforge.engine.ir_adapters import node_to_scene_definition
@@ -488,7 +494,6 @@ def _render_overlay_composite(
             raise RuntimeError(f"Overlay scene {i} Animotion render failed: {result.get('log', '')[-300:]}")
         src = Path(result["video_path"])
         if src != overlay_path:
-            import shutil
             shutil.copy2(str(src), str(overlay_path))
     else:
         # Remotion path — render with alpha

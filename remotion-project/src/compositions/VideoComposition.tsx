@@ -99,10 +99,13 @@ const SceneRenderer: React.FC<{ scene: SceneData; frameOffset: number }> = ({ sc
   const sf = frameOffset;
   switch (scene.type) {
     case "title":
+    case "quote":
       return <TitleScene title={scene.title || ""} subtitle={scene.subtitle} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
     case "code":
+    case "diff":
       return <CodeScene code={scene.code || ""} lang={scene.lang || "text"} highlightLines={[]} caption={scene.caption} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
     case "bullet":
+    case "bullets":
       return <BulletScene points={scene.points || []} title={scene.title || scene.caption} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
     case "image":
       return <ImageScene src={scene.src || ""} caption={scene.caption} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
@@ -115,22 +118,27 @@ const SceneRenderer: React.FC<{ scene: SceneData; frameOffset: number }> = ({ sc
     case "chart":
       return <ChartScene chartType={scene.chartType || "bar"} title={scene.title} data={scene.data || []} yAxisLabel={scene.yAxisLabel} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
     case "dualChart":
+    case "dual-chart":
       return <DualChartScene title={scene.title} barData={scene.barData || []} lineData={scene.lineData || []} barLabel={scene.barLabel} lineLabel={scene.lineLabel} leftAxisLabel={scene.leftAxisLabel} rightAxisLabel={scene.rightAxisLabel} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
     case "timeline":
       return <TimelineScene title={scene.title} events={scene.events || []} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
     case "lowerThird":
       return <LowerThird title={scene.title || ""} subtitle={scene.subtitle} slideDirection={(scene as any).slideDirection} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
     case "overlayCTA":
+    case "overlay-cta":
       return <OverlayCTA title={scene.title || ""} subtitle={scene.subtitle} cta={scene.cta} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
     case "kinetic":
+    case "kinetic-text":
       return <KineticTextScene lines={scene.lines || [{ text: "" }]} lineAnimation={scene.lineAnimation} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
     case "hero3d":
       return <Hero3DScene title={scene.title || ""} subtitle={scene.subtitle} deviceType={(scene as any).deviceType} duration={dur} />;
     case "screenflow":
       return <ScreenflowScene device={scene.device || "browser"} screenshot={scene.screenshot || ""} title={scene.title} callouts={scene.callouts || []} cursorPath={scene.cursorPath || []} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
     case "three":
+    case "three-scene":
       return <ThreeSceneExample duration={dur} />;
     case "audio-viz":
+    case "audio-reactive":
       return <AudioVizScene audioSrc={scene.audioSrc || ""} variant={(scene.variant as "waveform" | "spectrum") || "waveform"} barCount={scene.barCount || 64} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
     case "map-geo":
       return <MapScene centerLat={scene.centerLat ?? 0} centerLng={scene.centerLng ?? 0} zoom={scene.zoom ?? 5} style={(scene.style as "streets" | "satellite" | "dark") || "streets"} title={scene.title} markers={scene.markers || []} routes={scene.routes || []} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
@@ -147,15 +155,15 @@ const SceneRenderer: React.FC<{ scene: SceneData; frameOffset: number }> = ({ sc
   }
 };
 
-const ScopedCaption: React.FC<{ words: CaptionWord[]; sceneStartFrame: number; sceneEndFrame: number }> = ({
-  words, sceneStartFrame, sceneEndFrame,
+const ScopedCaption: React.FC<{ words: CaptionWord[]; sceneStartFrame: number; sceneEndFrame: number; fps?: number }> = ({
+  words, sceneStartFrame, sceneEndFrame, fps = 30,
 }) => {
   const frame = useCurrentFrame();
   if (frame < sceneStartFrame || frame >= sceneEndFrame) return null;
-  const sceneMsStart = (sceneStartFrame / 30) * 1000;
-  const sceneMsEnd = (sceneEndFrame / 30) * 1000;
+  const sceneMsStart = (sceneStartFrame / fps) * 1000;
+  const sceneMsEnd = (sceneEndFrame / fps) * 1000;
   const sceneWords = words.filter(w => w.startMs >= sceneMsStart && w.startMs < sceneMsEnd);
-  return <CaptionOverlay words={sceneWords} fps={30} />;
+  return <CaptionOverlay words={sceneWords} fps={fps} />;
 };
 
 export const VideoComposition: React.FC<VideoCompositionProps> = ({ scenes, audioTracks, captions }) => {
@@ -193,6 +201,7 @@ export const VideoComposition: React.FC<VideoCompositionProps> = ({ scenes, audi
         words={captions}
         sceneStartFrame={frameOffset}
         sceneEndFrame={frameOffset + dur}
+        fps={30}
       />
     );
 

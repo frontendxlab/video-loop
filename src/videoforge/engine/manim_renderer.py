@@ -43,10 +43,10 @@ def _manim_prelude(fps: int) -> list[str]:
     return [
         "from manim import *",
         "import numpy as np",
+        'config.quality = "high_quality"',
         f"config.frame_rate = {fps}",
         "config.pixel_width = 1920",
         "config.pixel_height = 1080",
-        'config.quality = "high_quality"',
         f'config.background_color = "{MANIM_THEME["backgroundColor"]}"',
         f'THEME_TEXT = "{MANIM_THEME["textColor"]}"',
         f'THEME_MUTED = "{MANIM_THEME["mutedTextColor"]}"',
@@ -134,8 +134,9 @@ def scene_to_manim_code(scene: SceneDefinition, fps: int = 30) -> str:
         lines.append(f"        body = Text('{points_esc}', color=THEME_TEXT, font=THEME_BODY_FONT, font_size=28, line_spacing=0.5)")
         lines.append("        body.next_to(title, DOWN, buff=0.3, aligned_edge=LEFT)")
         lines.append("        self.play(Write(body), run_time=1.5)")
-        lines.append(f"        self.wait({max(duration_sec - 2.5, 1):.1f})")
-        lines.append(f"        self.wait({max(duration_sec - len(scene.points) * 0.7, 1):.1f})")
+        # Single wait: time remaining after title (0.8s) + body (1.5s) + buffer
+        elapsed = 2.3 + len(scene.points) * 0.1  # approximate per-point reveal
+        lines.append(f"        self.wait({max(duration_sec - elapsed, 1):.1f})")
 
     elif scene.type in (SceneType.CODE, SceneType.CODE_WALKTHROUGH):
         title_esc = scene.title.replace("'", "\\'")

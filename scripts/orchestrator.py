@@ -170,8 +170,9 @@ def build(
     for i, scene in enumerate(scene_data):
         dur = scene.get("duration", 90)
         tracks.append({"src": f"audio_{i:04d}/audio.wav", "startFrame": o, "durationFrames": dur})
+        fps = 30
         for wt in scene.get("wordTimestamps", []):
-            all_captions.append({"text": wt["text"], "startMs": wt["startMs"] + o / 30 * 1000, "endMs": wt["endMs"] + o / 30 * 1000})
+            all_captions.append({"text": wt["text"], "startMs": wt["startMs"] + o / fps * 1000, "endMs": wt["endMs"] + o / fps * 1000})
         o += dur
 
     video_def = {
