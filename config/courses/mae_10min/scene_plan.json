@@ -1,0 +1,117 @@
+[
+  {
+    "type": "title",
+    "title": "Mastering Agentic Engineering",
+    "subtitle": "From LLMs to Agentic Systems — 10 Minute Overview",
+    "text": "Agentic engineering is building systems where the LLM does not just respond. It reasons, it plans, it acts, and it adapts to achieve goals. This is not about making the model smarter. It is about the scaffolding that turns raw reasoning into reliable goal-directed behavior. We have seen a four-stage evolution: from stateless LLMs that merely process text, to AI workflows with predefined steps, to dynamic AI agents that choose their own path, and finally to multi-agent systems that collaborate on distributed goals. A true agent is goal-directed, perceives its environment, reasons about it, takes action, remembers past interactions, and evaluates its own performance. Missing any of these traits means you do not have a full agent. In this video you will learn how each of these pieces works and how to assemble them into production-ready systems."
+  },
+  {
+    "type": "bullet",
+    "title": "Agent Architecture: Capability Map and Runtime Shape",
+    "points": [
+      "Two-axis framework: internal work vs runtime arrangement",
+      "Recurring jobs: perception, memory, reasoning, action, self-checking, coordination, oversight",
+      "Runtime shapes: single loop, pipeline, parallel, layered supervisor-worker",
+      "Start simple. Add structure only when task demands it."
+    ],
+    "text": "A useful way to think about agent architecture uses two axes. The first axis describes the internal work the system performs: what jobs does the agent do? The second axis describes the runtime arrangement: how is the work organized at execution time? Every agent performs recurring internal jobs. Perception gathers information from the environment. Memory retains state across interactions. Reasoning decides which action to take next. Action calls tools and produces effects. Self-checking evaluates outcomes against goals. Coordination connects with other agents. Oversight enforces policy and safety constraints. On the runtime side, shapes range from a single loop to a pipeline of stages, to parallel execution of multiple tasks, and finally to a layered supervisor-worker pattern where managers delegate to specialists. The rule is always start simple and add structure only when the task forces you to."
+  },
+  {
+    "type": "bullet",
+    "title": "Perception and Memory",
+    "points": [
+      "Active perception: agent chooses what to perceive",
+      "Short-term memory is the context window: lossless but finite",
+      "Long-term memory is external storage: lossy but persistent",
+      "Key challenges: lost-in-the-middle, signal-to-noise ratio, memory compaction"
+    ],
+    "text": "Perception in agents is active, not passive. The agent does not just receive information. It chooses what to perceive in a perception-action loop: perceive, reason, act, perceive the result, and repeat. This loop is the heartbeat of any agent. Memory comes in two forms. Short-term memory is the model's context window. It is lossless because everything in it is visible, but it is finite and expensive. Long-term memory uses external storage like databases and vector stores. It is lossy because you must decide what to store and retrieve, but it is persistent across sessions. Three key challenges dominate context management. The lost-in-the-middle effect means the most relevant information tends to sit at the start or end of the context, not the middle. Signal-to-noise ratio degrades as you pack more information. Memory compaction strategies like summarization, extraction, and eviction keep the window manageable."
+  },
+  {
+    "type": "bullet",
+    "title": "Reasoning and Planning",
+    "points": [
+      "Reasoning happens at every model call — quality depends on context structure",
+      "Three planning patterns: pre-planning, adaptive planning, hierarchical planning",
+      "Effort routing: match reasoning depth to task complexity"
+    ],
+    "text": "Reasoning is the core decision function of the agent. It happens at every model call, and its quality depends far more on how you structure the context than on which model you use. Three planning patterns cover the spectrum. Pre-planning builds a complete plan before the agent takes any action. It is best for predictable tasks, but it risks making wrong assumptions that compound over time. Adaptive planning starts with an initial plan, executes a step, observes the result, and revises the plan. This is the most common pattern in production, but it risks analysis paralysis if the agent over-thinks each decision. Hierarchical planning decomposes goals into a tree of sub-goals that map naturally to supervisor-worker setups, but it can lead to over-decomposition where you spend more time coordinating than doing real work. The key insight is effort routing: match your reasoning depth to the task at hand. Simple tasks get direct responses. Complex tasks get structured plans. Do not pay for reasoning you do not need."
+  },
+  {
+    "type": "bullet",
+    "title": "Action and Tool Use",
+    "points": [
+      "Toolset defines the boundary of agent capability",
+      "Clear descriptions: what, when, params, return, side effects",
+      "Structured results designed for the model, not for machines",
+      "Graceful errors: what went wrong, why, and what to do next"
+    ],
+    "text": "The toolset defines the boundary of what the agent can do. No file-write tool means the agent cannot create files. Tool design is as important as prompt design, sometimes more so. Every tool needs a clear description covering what it does, when to use it, what parameters it expects, what it returns, and what side effects it produces. Results should be structured for the model to consume easily, not optimized for machine parsing. And errors must be graceful: they should tell the model what went wrong, why it went wrong, and what to do next instead of simply failing silently."
+  },
+  {
+    "type": "bullet",
+    "title": "Reflection and Self-Correction",
+    "points": [
+      "Reflection: agent evaluates own performance and adjusts course",
+      "Explicit mode: separate reasoning step, high cost, high quality",
+      "Implicit mode: inline adjustment in next action, low cost, moderate quality"
+    ],
+    "text": "Reflection is what separates agents that repeat mistakes from those that learn within a single session. There are two modes. Explicit reflection uses a separate reasoning step where the agent consciously evaluates its own output before proceeding. It offers high quality at high cost, making it best for complex failures where getting it right matters more than speed. Implicit reflection adjusts behavior inline in the next action. It costs less and works well for simple tweaks. Choose the mode based on the cost of failure for each specific task."
+  },
+  {
+    "type": "bullet",
+    "title": "Single-Agent Design Patterns",
+    "points": [
+      "Five levers: tools, session, pacing, guidance, execution review",
+      "Small composable toolset. Compactable memory. Complexity router.",
+      "Permission gates for destructive operations",
+      "Single agent is enough when scope is focused and no conflicting expertise needed"
+    ],
+    "text": "The runtime harness around a single agent gives you five levers of control. Tools define the focused action set available to the agent. Session management handles history and compaction to keep the context window under control. Pacing lets you switch between fast, standard, and deep reasoning modes depending on the task. Guidance loads task-specific instructions as declarative skills that can be added or removed without changing the agent's core logic. Execution review adds approval gates for risky actions. Three patterns emerge from these levers. First, keep a small composable toolset. Second, use compactable memory that summarizes old turns instead of keeping them verbatim. Third, route task complexity to the appropriate reasoning depth. Use permission gates for any destructive operation. A single agent is enough when the scope is focused and no conflicting expertise is needed. Only add more agents when separation of concerns forces the issue."
+  },
+  {
+    "type": "title",
+    "title": "Why Multi-Agent?",
+    "subtitle": "Separation of context, tools, and perspective",
+    "text": "Multi-agent systems are not about making more model calls. They are about separation: separation of context, separation of tools, and separation of perspective. Each agent gets its own context window, its own system prompt, and its own dedicated tools. This enables four concrete advantages. Diverse expertise per agent means each agent can specialize. Parallel execution lets agents work simultaneously on different aspects of a problem. Context isolation prevents cross-contamination between different concerns. And specialization means each agent can be optimized for its specific role without compromising others. But these advantages come with real costs. Coordination overhead grows as agents must communicate. Communication complexity increases with every new agent added. Information can be lost across context boundaries. And entirely new failure modes emerge that single-agent systems never encounter. Understand these costs before you decide to go multi-agent."
+  },
+  {
+    "type": "bullet",
+    "title": "Orchestration Patterns",
+    "points": [
+      "Spectrum: fixed at design time to runtime dynamic decisions",
+      "Sequential: fixed order, highest predictability",
+      "Conditional routing: rule-based branching",
+      "Parallel fan-out: concurrent execution",
+      "Planner-driven: agent plans delegation at runtime"
+    ],
+    "text": "Orchestration exists on a spectrum between fully fixed and fully dynamic. At one end the developer decides everything at design time. At the other end agents decide dynamically at runtime. Most production systems mix both. Six patterns cover the spectrum. Sequential patterns run agents in a fixed order for maximum predictability. Conditional routing uses rules to decide which agent handles which input. Parallel fan-out runs multiple agents concurrently for independent subtasks. Planner-driven orchestration lets a coordinating agent plan delegation at runtime based on the current goal. Peer handoff enables direct agent-to-agent transfer of control. Group chat opens discussion among a team of agents. Each pattern balances predictability against flexibility differently."
+  },
+  {
+    "type": "bullet",
+    "title": "Communication, Handoffs, and Coordination",
+    "points": [
+      "Three dimensions: communication method, shared vs per-agent state, context transfer",
+      "Message passing: low coupling, high control, low context cost",
+      "Shared memory: high coupling, state consistency, higher context cost",
+      "Handoff protocols: structured context summaries transfer critical state"
+    ],
+    "text": "Multi-agent coordination involves three design decisions. Communication determines how agents share information. State determines whether memory is shared across agents or kept per-agent. Context transfer determines what information passes from one agent to another during a handoff. Message passing gives low coupling and high control with minimal context overhead. Shared memory provides state consistency but increases coupling and context costs. Handoff protocols use structured context summaries to transfer the critical state without overwhelming the receiving agent with irrelevant history."
+  },
+  {
+    "type": "bullet",
+    "title": "Agent Governance and Trust",
+    "points": [
+      "Governance stack: permissions, observability, evaluation, policy",
+      "Trust calibration: full trust, monitored, constrained, human-gated",
+      "HITL modes: in-the-loop, on-the-loop, fully autonomous"
+    ],
+    "text": "Governance is a layered stack that builds from the bottom up. Permissions form the foundation: what can the agent access? Observability sits on top: can you see what the agent is doing? Evaluation comes next: can you measure whether it is doing the right thing? Policy caps the stack: can you enforce rules about what is allowed? Trust calibration matches the level of oversight to the risk of the task. Full trust is for low-risk reversible actions like listing directories, and it runs fully autonomous. Monitored trust is for medium-risk actions like writing code with a human on the loop. Constrained trust requires approvals for higher-risk actions. Human-gated trust is for destructive operations like deleting a database, requiring a human in the loop. There are three human involvement modes. Human-in-the-loop pauses execution and waits for approval. Human-on-the-loop monitors and can intervene but does not block by default. Fully autonomous runs without human involvement and should only be used for low-risk reversible actions."
+  },
+  {
+    "type": "outro",
+    "title": "Production Agent Engineering",
+    "cta": "Build your first agent today",
+    "text": "The gap between demo and production is real and it is wide. Demos use curated inputs with zero percent failure rate in a fully controlled environment. Production faces unpredictable inputs, quantified failure bounds, changing environments, and cost tracking that must scale. You need evaluation frameworks that measure more than accuracy. Track latency, cost, failure modes, and recovery behavior as first-class metrics. You need observability with traces for every tool call and every model decision, metrics for success rate and latency distribution, and alerts that fire on deviations from expected patterns. You need CI and CD for agent configurations just like you need it for application code. You need benchmarking against baselines so you can catch regressions. You need cost optimization through model tier routing, caching, and prompt compression. And you need an incident response plan for when agents fail in production because they will fail. Mastering agentic engineering is a journey. Start with a single agent and simple tooling. Add complexity only when the problem demands it. Keep learning and happy building."
+  }
+]

@@ -419,12 +419,12 @@ def convert_wav_to_pcm(inp: Path, out: Path | None = None) -> Path:
 
 async def generate_scene_audio(
     session: ClientSession, scene: dict[str, Any],
-    index: int, output_dir: Path, voice: str,
+    index: int, output_dir: Path, voice: str, scene_count: int,
 ) -> dict[str, Any]:
     """Generate TTS for one scene, return metadata."""
     text = scene["text"]
     wav_path = output_dir / f"scene_{index:03d}.wav"
-    logger.info(f"[{index+1}/{len(SCENES)}] TTS ({len(text)} chars, ~{len(text.split())} words)...")
+    logger.info(f"[{index+1}/{scene_count}] TTS ({len(text)} chars, ~{len(text.split())} words)...")
 
     result = await session.call_tool(
         "generate_speech",
@@ -457,13 +457,14 @@ async def generate_scene_audio(
     }
 
 
-async def generate_all_scenes(args: argparse.Namespace, output_dir: Path) -> list[dict[str, Any]]:
+async def generate_all_scenes(args: argparse.Namespace, output_dir: Path, scenes_override: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """Generate all scenes with retry on connection drops."""
+    scenes = scenes_override if scenes_override is not None else SCENES
     meta: list[dict[str, Any]] = []
     total = 0.0
     existing = {int(p.stem.split("_")[1]) for p in output_dir.glob("scene_???.wav")}
 
-    for i, scene in enumerate(SCENES):
+    for i, scene in enumerate(scenes):
         if i in existing:
             dur = wav_duration(output_dir / f"scene_{i:03d}.wav")
             words = scene["text"].split()
@@ -480,7 +481,7 @@ async def generate_all_scenes(args: argparse.Namespace, output_dir: Path) -> lis
                 "word_timestamps": ts,
             })
             total += dur
-            logger.info(f"[{i+1}/{len(SCENES)}] RESUME scene_{i:03d}.wav ({dur:.1f}s)")
+            logger.info(f"[{i+1}/{len(scenes)}] RESUME scene_{i:03d}.wav ({dur:.1f}s)")
             continue
 
         for attempt in range(3):
@@ -488,7 +489,7 @@ async def generate_all_scenes(args: argparse.Namespace, output_dir: Path) -> lis
                 async with sse_client(TTS_MCP_URL) as (r, w):
                     async with ClientSession(r, w) as s:
                         await s.initialize()
-                        m = await generate_scene_audio(s, scene, i, output_dir, args.voice)
+                        m = await generate_scene_audio(s, scene, i, output_dir, args.voice, len(scenes))
                         meta.append(m)
                         total += m["duration_seconds"]
                         break
@@ -509,17 +510,27 @@ async def main() -> None:
     parser.add_argument("--voice", default="charles", help="TTS voice name")
     parser.add_argument("--output", default="/tmp/vfx-tts", help="Output directory")
     parser.add_argument("--no-verify", action="store_true", help="Skip duration verification")
+    parser.add_argument("--scenes", default=None, help="Path to scene plan JSON (overrides built-in SCENES)")
     args = parser.parse_args()
 
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
 
+    scenes = SCENES
+    if args.scenes:
+        scenes_path = Path(args.scenes)
+        if not scenes_path.exists():
+            logger.error(f"Scene file not found: {scenes_path}")
+            sys.exit(1)
+        scenes = json.loads(scenes_path.read_text())
+        logger.info(f"Loaded {len(scenes)} scenes from {scenes_path}")
+
     logger.info(f"Voice: {args.voice}")
     logger.info(f"Output: {out}")
-    logger.info(f"Scenes: {len(SCENES)}, Target: {TARGET_SECONDS}s ({TARGET_SECONDS/60:.1f} min)")
+    logger.info(f"Scenes: {len(scenes)}, Target: {TARGET_SECONDS}s ({TARGET_SECONDS/60:.1f} min)")
     logger.info("=" * 60)
 
-    scenes = await generate_all_scenes(args, out)
+    scenes = await generate_all_scenes(args, out, scenes_override=scenes)
     t = sum(s["duration_seconds"] for s in scenes)
 
     manifest = {
@@ -568,7 +579,8 @@ async def main() -> None:
                 "endMs": wt["endMs"] + (offset / FPS * 1000),
             })
         offset += dur
-    props = {"title": "Context Management", "scenes": scenes,
+    video_title = scenes[0].get("title", "Video") if scenes else "Video"
+    props = {"title": video_title, "scenes": scenes,
              "audioTracks": tracks, "captions": captions, "voice": args.voice}
     (out / "input_props.json").write_text(json.dumps(props, indent=2))
 

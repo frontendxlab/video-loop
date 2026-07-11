@@ -171,3 +171,51 @@
 3. Tool design = agent capability boundary. Clear descriptions, structured results, graceful errors
 4. Governance stack scales with autonomy: permissions → observability → evaluation → policy
 5. Production gap is real: evaluation, observability, CI/CD, cost optimization are non-negotiable
+
+---
+
+## Production Readiness Checklist
+
+Use this checklist after baseline pipeline (`generate_tts_audio.py` + `assemble_video.py`) is stable.
+
+### Phase A — Scene Plan Verification (prerequisite)
+- [ ] `config/courses/mae_10min/scene_plan.json` loads without error
+- [ ] All 12 scenes have `type` in valid set: `title`, `bullet`, `code`, `diff`, `outro`, `mindmap`, `diagram`, `chart`
+- [ ] Each scene has non-empty `text` (>50 chars) and `title`
+- [ ] Bullet scenes have `points` list; outro scene has `cta`
+- [ ] Run `pytest tests/test_mae_scene_plan.py -v` — all pass
+- [ ] Total narration words 800–2000 (target ~1500 for 10 min at 150 wpm)
+
+### Phase B — TTS Audio Generation
+- [ ] Pocket TTS MCP server is running (`http://172.236.176.29:8000/sse`)
+- [ ] Run: `python3 scripts/generate_tts_audio.py --voice charles --output /tmp/mae-tts --scenes config/courses/mae_10min/scene_plan.json`
+- [ ] Verify output: 12 WAV files in `/tmp/mae-tts/scene_*.wav`
+- [ ] Verify total duration ≈ 600s ±10% from `tts_manifest.json`
+- [ ] Spot-check 2–3 WAV files for audio quality (no silence, no clipping)
+- [ ] Copy WAVs to `remotion-project/public/audio/` for local rendering
+
+### Phase C — Scene Rendering (Remotion)
+- [ ] Remotion dependencies installed: `cd remotion-project && npx remotion compositions`
+- [ ] Run: `python3 scripts/assemble_video.py --course mae --output /tmp/mae-final.mp4 --skip-tts`
+- [ ] First run: use `--skip-render` to verify scene plan loads and timing is sane
+- [ ] Full render: remove `--skip-render`, expect ~1–5 min per scene (12 scenes = 12–60 min)
+- [ ] Verify output: `/tmp/mae-final.mp4` exists, duration ~600s
+
+### Phase D — Validation
+- [ ] Run assembled video through `scripts/render.py` (if exists) for quality checks
+- [ ] Manual spot-check: 3 random 30-second segments for audio sync
+- [ ] Manual spot-check: all scene transitions are smooth (no abrupt cuts)
+- [ ] Manual spot-check: captions (if enabled) sync with narration
+- [ ] Verify resolution: 1920×1080, 30fps, H.264 + AAC
+
+### Phase E — Polish and Publish
+- [ ] Review narration text for natural flow (read aloud if possible)
+- [ ] Adjust TTS voice if `charles` does not suit the tone (try `alba`)
+- [ ] Add visual polish: section divider animations, branded lower-thirds
+- [ ] Generate final video with `--output videos/mae-10min-overview.mp4`
+- [ ] Upload to target platform (`https://cc.frontendx.dev/domains/mastering-agentic-engineering`)
+
+### Phase F — Regression Prevention
+- [ ] Scene plan changes trigger `tests/test_mae_scene_plan.py` in CI
+- [ ] TTS pipeline changes test with both built-in SCENES and `--scenes` flag
+- [ ] Any change to `assemble_video.py` verifies `--course mae` still works

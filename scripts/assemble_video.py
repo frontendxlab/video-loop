@@ -438,6 +438,7 @@ def main():
     parser.add_argument("--skip-tts", action="store_true", help="Skip TTS, use existing WAVs")
     parser.add_argument("--skip-render", action="store_true", help="Skip Remotion render, use existing MP4s")
     parser.add_argument("--scenes", default="", help="Scene JSON file (optional)")
+    parser.add_argument("--course", default="", help="Built-in course name: 'mae'")
     args = parser.parse_args()
 
     output_path = Path(args.output)
@@ -447,7 +448,14 @@ def main():
     PUBLIC_AUDIO.mkdir(parents=True, exist_ok=True)
 
     # Load scenes
-    if args.scenes and Path(args.scenes).exists():
+    if args.course == "mae":
+        course_path = PROJECT_ROOT / "config" / "courses" / "mae_10min" / "scene_plan.json"
+        if not course_path.exists():
+            print(f"ERROR: MAE scene plan not found at {course_path}")
+            sys.exit(1)
+        scenes = json.loads(course_path.read_text())
+        print(f"Loaded MAE course: {len(scenes)} scenes from {course_path}")
+    elif args.scenes and Path(args.scenes).exists():
         scenes = json.loads(Path(args.scenes).read_text())
         # If scenes.json has bare objects with "text" field, enrich them
         for s in scenes:
