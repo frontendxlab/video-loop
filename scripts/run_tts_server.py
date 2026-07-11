@@ -52,5 +52,5 @@ def tts(text: str = Form(...), voice: str = Form(None)):
     return StreamingResponse(gen(), media_type="audio/wav")
 
 print("Starting uvicorn...", flush=True)
-tts_port = int(os.environ.get("TTS_PORT", "8000"))
+tts_port = int(os.environ.get("TTS_PORT", "8001"))
 uvicorn.run(app, host="localhost", port=tts_port, log_level="info")

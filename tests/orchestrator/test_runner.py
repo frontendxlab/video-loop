@@ -293,3 +293,40 @@ class TestPipelineRunner:
                 topic="Fail Render",
                 output_path=str(tmp_path / "final.mp4"),
             )
+
+
+# ─── _load_scenes tests ──────────────────────────────────────────────────
+
+
+class TestLoadScenes:
+    """_load_scenes handles file paths, inline JSON, and empty input."""
+
+    def test_empty_returns_default(self, runner: PipelineRunner):
+        scenes = runner._load_scenes("")
+        assert len(scenes) == 1
+        assert scenes[0]["type"] == "title"
+
+    def test_inline_json_parsed(self, runner: PipelineRunner):
+        scenes = runner._load_scenes('[{"type":"code","title":"Test","text":"hello"}]')
+        assert len(scenes) == 1
+        assert scenes[0]["type"] == "code"
+        assert scenes[0]["text"] == "hello"
+
+    def test_inline_json_multi_scene(self, runner: PipelineRunner):
+        scenes = runner._load_scenes(
+            '[{"type":"title","text":"a"},{"type":"code","text":"b"}]'
+        )
+        assert len(scenes) == 2
+        assert scenes[1]["type"] == "code"
+
+    def test_invalid_json_returns_default(self, runner: PipelineRunner):
+        scenes = runner._load_scenes("not-json-at-all")
+        assert len(scenes) == 1
+        assert scenes[0]["type"] == "title"
+
+    def test_file_path_loads_json(self, runner: PipelineRunner, tmp_path: Path):
+        f = tmp_path / "scenes.json"
+        f.write_text('[{"type":"bullets","text":"from file"}]')
+        scenes = runner._load_scenes(str(f))
+        assert len(scenes) == 1
+        assert scenes[0]["text"] == "from file"

@@ -222,9 +222,14 @@ class PipelineRunner:
         return final_path
 
     def _load_scenes(self, scenes_json: str) -> list[dict]:
-        if scenes_json and Path(scenes_json).exists():
+        if not scenes_json:
+            return [{"type": "title", "title": "Video", "text": "Sample"}]
+        if Path(scenes_json).exists():
             return json.loads(Path(scenes_json).read_text())
-        return [{"type": "title", "title": "Video", "text": "Sample"}]
+        try:
+            return json.loads(scenes_json)
+        except (json.JSONDecodeError, ValueError):
+            return [{"type": "title", "title": "Video", "text": "Sample"}]
 
     def _build_video_def(self, topic: str, scenes: list[dict], voice: str = "alba", fps: int = 30) -> VideoDefinition:
         """Build a VideoDefinition from enriched scene dicts (after TTS)."""

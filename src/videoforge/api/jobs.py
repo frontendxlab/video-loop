@@ -666,6 +666,12 @@ async def create_job(
     )
     await feed.append(grilled_event)
 
+    # Build runner-compatible scenes from grill result
+    _runner_scenes = [
+        {"type": s.kind, "title": s.title, "text": s.description}
+        for s in result.suggestedScenes
+    ]
+
     # Store job detail snapshot
     now_iso = datetime.utcnow().isoformat()
     title = req.prompt[:60] + ("..." if len(req.prompt) > 60 else "")
@@ -682,6 +688,8 @@ async def create_job(
         "provider": effective_provider,
         "model": effective_model,
         "runOverride": ro.model_dump() if ro else None,
+        "voice": req.options.voice,
+        "scenes_json": json.dumps(_runner_scenes),
         "subagents": [],
         "scenes": [],
         "artifacts": [],
@@ -800,7 +808,7 @@ async def _process_job_background(job_id: str, feed: EventFeed) -> None:
 
         final_path = await runner.run_pipeline(
             topic=topic,
-            scenes_json="",
+            scenes_json=job.get("scenes_json", ""),
             voice=job.get("voice", "alba"),
             tts_url=os.environ.get("TTS_URL", "http://localhost:8001"),
             output_path=output_path,

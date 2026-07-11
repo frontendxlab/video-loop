@@ -1035,3 +1035,99 @@ class TestMultiTurnGrill:
         data = resp.json()
         assert data["status"] == "queued"
         assert data["grillResult"]["confidence"] > 0
+
+
+# ─── Voice + scenes propagation to pipeline ──────────────────────────────
+
+
+class TestVoiceAndScenesPropagation:
+    """Voice and grill scenes propagate from API create to PipelineRunner."""
+
+    def test_create_job_stores_voice_in_job_dict(self):
+        _clear_store()
+        app = create_app()
+        client = TestClient(app)
+        payload = {**GRILL_PAYLOAD, "options": {**GRILL_PAYLOAD["options"], "voice": "custom-voice"}}
+        resp = client.post("/api/jobs", json=payload)
+        assert resp.status_code == 200
+        job_id = resp.json()["jobId"]
+
+        from videoforge.api.jobs import _job_store
+        job = _job_store.get(job_id)
+        assert job is not None
+        assert job.get("voice") == "custom-voice", f"Expected custom-voice, got {job.get('voice')}"
+
+    def test_create_job_stores_scenes_json(self):
+        _clear_store()
+        app = create_app()
+        client = TestClient(app)
+        resp = client.post("/api/jobs", json=GRILL_PAYLOAD)
+        job_id = resp.json()["jobId"]
+
+        from videoforge.api.jobs import _job_store
+        import json
+        job = _job_store.get(job_id)
+        assert job is not None
+        scenes_json = job.get("scenes_json", "")
+        assert scenes_json, "scenes_json should not be empty"
+        scenes = json.loads(scenes_json)
+        assert len(scenes) >= 3  # title + ... + outro
+        assert scenes[0]["type"] == "title"
+        assert scenes[-1]["type"] == "outro"
+
+    def test_scenes_json_has_correct_format(self):
+        _clear_store()
+        app = create_app()
+        client = TestClient(app)
+        resp = client.post("/api/jobs", json=GRILL_PAYLOAD)
+        job_id = resp.json()["jobId"]
+
+        from videoforge.api.jobs import _job_store
+        import json
+        job = _job_store.get(job_id)
+        scenes = json.loads(job["scenes_json"])
+        for s in scenes:
+            assert "type" in s
+            assert "title" in s
+            assert "text" in s  # description mapped to text for TTS
+
+    def test_scenes_json_passed_to_pipeline_runner(self, monkeypatch):
+        """Verify scenes_json from job dict reaches run_pipeline call."""
+        from videoforge.orchestrator.runner import PipelineRunner
+        import time
+
+        _clear_store()
+
+        captured = {}
+
+        async def capture_run(self, topic="", scenes_json="", voice="alba",
+                               tts_url="", output_path="", remotion_dir="", fps=30, **kw):
+            captured["scenes_json"] = scenes_json
+            captured["voice"] = voice
+            if self.stage_callback:
+                self.stage_callback("done", "complete", 1.0, "")
+            if output_path:
+                from pathlib import Path
+                Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+                Path(output_path).write_text("mock")
+            return output_path or "/tmp/mock.mp4"
+
+        monkeypatch.setattr(PipelineRunner, "run_pipeline", capture_run)
+
+        app = create_app()
+        client = TestClient(app)
+        payload = {
+            **GRILL_PAYLOAD,
+            "options": {**GRILL_PAYLOAD["options"], "voice": "custom-voice"},
+        }
+        resp = client.post("/api/jobs", json=payload)
+        assert resp.status_code == 200
+
+        time.sleep(0.3)
+
+        assert "scenes_json" in captured
+        assert captured["voice"] == "custom-voice"
+        import json
+        scenes = json.loads(captured["scenes_json"])
+        assert len(scenes) >= 3
+        assert scenes[0]["type"] == "title"
