@@ -1,0 +1,46 @@
+{
+  "artifact": "videoforge-baseline-golden",
+  "version": 1,
+  "description": "Golden fixture for baseline grill → render → artifact path. Deterministic content hash commits here — change means baseline output changed.",
+  "title": "Baseline Golden v1",
+  "baseline_key": "baseline_v1",
+  "prompt": "Create a tutorial about Rust programming fundamentals: ownership, borrowing, lifetimes",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "scene_count": 1,
+  "scene_type": "title",
+  "scene_duration_frames": 90,
+  "audio": {
+    "voice": "alba",
+    "sample_rate": 24000,
+    "channels": 1,
+    "duration_seconds": 3.0,
+    "word_count": 5
+  },
+  "render_format": {
+    "fps": 30,
+    "width": 1920,
+    "height": 1080,
+    "pixel_format": "yuv420p",
+    "video_codec": "h264",
+    "audio_codec": "aac"
+  },
+  "expected_artifacts": {
+    "mp4_exists": true,
+    "mp4_min_size_bytes": 2048,
+    "has_video_stream": true,
+    "has_audio_stream": true,
+    "has_thumbnail": true,
+    "has_frame": true,
+    "thumbnail_min_bytes": 128,
+    "frame_min_bytes": 128
+  },
+  "grill_expected": {
+    "min_scenes": 2,
+    "has_title_scene": true,
+    "has_outro_scene": true,
+    "has_code_scene": true,
+    "min_templates": 1
+  }
+}

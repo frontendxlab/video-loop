@@ -32,6 +32,7 @@ markers = [
     "render_smoke: render pipeline tests; candidates for optional heavy smoke suite",
     "structural: fast structural/logic unit tests (default suite)",
 ]
+addopts = "-m 'not slow'"
 
 [dependency-groups]
 dev = [
