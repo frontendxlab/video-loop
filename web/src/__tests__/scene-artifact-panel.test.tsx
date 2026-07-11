@@ -135,4 +135,32 @@ describe('SceneArtifactPanel', () => {
       expect(screen.getByText('Report not yet generated')).toBeDefined()
     })
   })
+
+  // ── inferArtifactState URL detection (#13.2) ──
+
+  it('infers ready state for completed scene with thumbnailUrl (no artifactState)', () => {
+    render(<SceneArtifactPanel scene={makeScene({ status: 'completed', thumbnailUrl: '/fake/thumb.jpg' })} jobId="job_001" onClose={onClose} />)
+    const img = screen.getByAltText('scene_test Thumbnail') as HTMLImageElement
+    expect(img).toBeDefined()
+    expect(img.src).toContain('/fake/thumb.jpg')
+  })
+
+  it('infers ready state for failed scene with thumbnailUrl (no artifactState)', () => {
+    render(<SceneArtifactPanel scene={makeScene({ status: 'failed', thumbnailUrl: '/fake/thumb.jpg' })} jobId="job_001" onClose={onClose} />)
+    const img = screen.getByAltText('scene_test Thumbnail') as HTMLImageElement
+    expect(img).toBeDefined()
+    expect(img.src).toContain('/fake/thumb.jpg')
+  })
+
+  it('infers ready state for failed scene with frameUrl (no artifactState)', () => {
+    render(<SceneArtifactPanel scene={makeScene({ status: 'failed', frameUrl: '/fake/frame.png' })} jobId="job_001" onClose={onClose} />)
+    const img = screen.getByAltText('scene_test Sampled Frame') as HTMLImageElement
+    expect(img).toBeDefined()
+    expect(img.src).toContain('/fake/frame.png')
+  })
+
+  it('shows error for failed scene without any URL', () => {
+    render(<SceneArtifactPanel scene={makeScene({ status: 'failed', thumbnailUrl: undefined, frameUrl: undefined })} jobId="job_001" onClose={onClose} />)
+    expect(screen.getAllByText('Artifact unavailable').length).toBe(2)
+  })
 })

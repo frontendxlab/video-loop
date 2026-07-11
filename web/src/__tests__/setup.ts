@@ -6,3 +6,6 @@ globalThis.ResizeObserver = class ResizeObserver {
   unobserve() {}
   disconnect() {}
 };
+
+/* scrollIntoView stub — needed by components that scroll to bottom */
+Element.prototype.scrollIntoView = () => {};

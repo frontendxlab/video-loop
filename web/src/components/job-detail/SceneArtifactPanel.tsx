@@ -13,6 +13,8 @@ interface Props {
 /** Infer artifact state from scene status when backend doesn't provide artifactState */
 function inferArtifactState(scene: SceneInfo): ArtifactState {
   if (scene.artifactState) return scene.artifactState
+  // If scene has URL strings, treat as ready even on failure (#13.2 requirement)
+  if (scene.thumbnailUrl || scene.frameUrl) return 'ready'
   if (scene.status === 'rendering') return 'generating'
   if (scene.status === 'pending') return 'pending'
   if (scene.status === 'failed') return 'error'
