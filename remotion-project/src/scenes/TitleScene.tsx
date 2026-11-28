@@ -4,6 +4,7 @@ import { z } from "zod";
 import { WordTiming } from "../captions/wordTiming";
 import { getStepProgress } from "../timing/audio-timing";
 import { colors, fonts } from "../design-tokens";
+import { Flyout } from "../animations/Flyout";
 
 export const TitleSceneSchema = z.object({
   title: z.string(),
@@ -14,10 +15,15 @@ export const TitleSceneSchema = z.object({
   sceneStartFrame: z.number().optional().default(0),
 });
 
-export type TitleSceneProps = z.infer<typeof TitleSceneSchema>;
+export type TitleSceneProps = z.infer<typeof TitleSceneSchema> & {
+  width?: number;
+  height?: number;
+  scale?: number;
+};
 
 export const TitleScene: React.FC<TitleSceneProps> = ({
   title, subtitle, animation = "fadeIn", wordTimestamps, sceneStartFrame = 0,
+  width = 1920, height = 1080, scale = 1,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -47,6 +53,8 @@ export const TitleScene: React.FC<TitleSceneProps> = ({
   const charsPerFrame = title.length / 30;
   const typewritten = title.slice(0, Math.floor(frame * charsPerFrame));
 
+  const isPortrait = height > width;
+
   const cardStyle: React.CSSProperties = {
     position: "absolute", inset: 0,
     display: "flex", flexDirection: "column",
@@ -57,52 +65,55 @@ export const TitleScene: React.FC<TitleSceneProps> = ({
   const titleCardStyle: React.CSSProperties = {
     background: colors.chromePanel,
     backdropFilter: "blur(2px)",
-    borderRadius: 24,
-    padding: "48px 64px",
+    borderRadius: Math.round(24 * scale),
+    padding: `${Math.round(48 * scale)}px ${Math.round(64 * scale)}px`,
     border: `1px solid ${colors.chromeBorder}`,
     boxShadow: "none",
     transform: `translateY(${slideY}px)`,
     opacity: titleProgress,
+    maxWidth: isPortrait ? `${Math.round(width * 0.85)}px` : undefined,
   };
 
   const titleTextStyle: React.CSSProperties = {
     fontFamily: fonts.heading,
-    fontSize: 52,
+    fontSize: Math.round(52 * scale),
     fontWeight: "700",
     color: colors.text,
     textAlign: "center",
-    letterSpacing: "-0.5px",
+    letterSpacing: `${-0.5 * scale}px`,
     lineHeight: 1.2,
   };
 
   const accentStyle: React.CSSProperties = {
-    width: 60,
-    height: 4,
-    borderRadius: 2,
+    width: Math.round(60 * scale),
+    height: Math.round(4 * scale),
+    borderRadius: Math.round(2 * scale),
     background: `linear-gradient(90deg, ${colors.primary}, ${colors.secondary})`,
-    margin: "16px auto",
+    margin: `${Math.round(16 * scale)}px auto`,
     transform: `scaleX(${springProgress})`,
   };
 
   const subtitleStyle: React.CSSProperties = {
     fontFamily: fonts.sans,
-    fontSize: 20,
+    fontSize: Math.round(20 * scale),
     color: colors.textSubtle,
     textAlign: "center",
-    marginTop: 8,
+    marginTop: Math.round(8 * scale),
     opacity: subProgress,
-    letterSpacing: 1,
+    letterSpacing: Math.round(1 * scale),
   };
 
   return (
     <AbsoluteFill style={cardStyle}>
-      <div style={titleCardStyle}>
-        <div style={titleTextStyle}>
-          {animation === "typewriter" ? typewritten : title}
+      <Flyout preset="flyout" axis="y" delay={0} distance={60} direction={1}>
+        <div style={titleCardStyle}>
+          <div style={titleTextStyle}>
+            {animation === "typewriter" ? typewritten : title}
+          </div>
+          <div style={accentStyle} />
+          {subtitle && <div style={subtitleStyle}>{subtitle}</div>}
         </div>
-        <div style={accentStyle} />
-        {subtitle && <div style={subtitleStyle}>{subtitle}</div>}
-      </div>
+      </Flyout>
     </AbsoluteFill>
   );
 };

@@ -154,7 +154,7 @@ export function GrillPanel({
               <div className="flex items-center gap-2 text-xs text-emerald-500 mb-1">
                 <CircleCheck className="h-3.5 w-3.5" />
                 <span className="font-medium">Grill complete</span>
-                <span className="text-muted-foreground">— {messages.length} messages</span>
+                <span className="text-muted-foreground">— {(messages ?? []).length} messages</span>
               </div>
               {conversationView}
               <Separator />

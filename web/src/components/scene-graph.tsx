@@ -11,6 +11,7 @@ const KIND_META: Record<SceneKind, { label: string; color: string }> = {
   [SceneKind.CHART]: { label: 'Chart', color: 'bg-orange-500/20 text-orange-300' },
   [SceneKind.TIMELINE]: { label: 'Timeline', color: 'bg-pink-500/20 text-pink-300' },
   [SceneKind.MAP3D]: { label: 'Map 3D', color: 'bg-rose-500/20 text-rose-300' },
+  [SceneKind.MAP_GEO]: { label: 'Map Geo', color: 'bg-rose-500/20 text-rose-300' },
   [SceneKind.COMPARISON]: { label: 'Comparison', color: 'bg-amber-500/20 text-amber-300' },
   [SceneKind.QUOTE]: { label: 'Quote', color: 'bg-yellow-500/20 text-yellow-300' },
   [SceneKind.OUTRO]: { label: 'Outro', color: 'bg-gray-500/20 text-gray-300' },

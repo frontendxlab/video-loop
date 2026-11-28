@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "presets": {
+    "flyout": {
+      "mass": 1.0,
+      "damping": 12,
+      "stiffness": 110,
+      "initialVelocity": 0,
+      "description": "Content items entering from edge: gentle overshoot, mid-fast settle. Default entrance for bullets, code lines, image cards."
+    },
+    "pop": {
+      "mass": 0.5,
+      "damping": 8,
+      "stiffness": 220,
+      "initialVelocity": 3,
+      "description": "Snappy punch with brief overshoot. Callouts, highlight tags, attention-grabbing UI elements."
+    },
+    "glide": {
+      "mass": 1.0,
+      "damping": 22,
+      "stiffness": 90,
+      "initialVelocity": 0,
+      "description": "Smooth no-overshoot motion. Captions, body text reveals, calm camera moves."
+    },
+    "hero": {
+      "mass": 2.0,
+      "damping": 14,
+      "stiffness": 75,
+      "initialVelocity": 1,
+      "description": "Cinematic entrance with momentum. Title cards, hero compositions, kinetic text reveals."
+    }
+  }
+}

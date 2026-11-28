@@ -2,6 +2,7 @@ import React from "react";
 import { useCurrentFrame, interpolate } from "remotion";
 import { z } from "zod";
 import { colors } from "../design-tokens";
+import { Flyout } from "../animations/Flyout";
 
 export const ImageSceneSchema = z.object({
   src: z.string(),
@@ -55,48 +56,52 @@ export const ImageScene: React.FC<ImageSceneProps> = ({
         overflow: "hidden",
       }}
     >
-      <div
-        style={{
-          width: "100%",
-          height: caption ? "85%" : "100%",
-          overflow: "hidden",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <img
-          src={src}
-          style={{
-            maxWidth: "100%",
-            maxHeight: "100%",
-            objectFit: "contain",
-            opacity,
-            transform: `scale(${scale}) translateX(${translateX}px) translateY(${translateY}px)`,
-          }}
-        />
-      </div>
-      {caption && (
+      <Flyout preset="pop" axis="scale" delay={0} distance={20}>
         <div
           style={{
-            height: "15%",
+            width: "100%",
+            height: caption ? "85%" : "100%",
+            overflow: "hidden",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            padding: "0 40px",
           }}
         >
-          <span
+          <img
+            src={src}
             style={{
-              color: colors.text,
-              fontSize: 20,
-              textAlign: "center",
-              opacity: Math.min(1, (frame - 10) / 20),
+              maxWidth: "100%",
+              maxHeight: "100%",
+              objectFit: "contain",
+              opacity,
+              transform: `scale(${scale}) translateX(${translateX}px) translateY(${translateY}px)`,
+            }}
+          />
+        </div>
+      </Flyout>
+      {caption && (
+        <Flyout preset="glide" axis="y" delay={6} distance={20}>
+          <div
+            style={{
+              height: "15%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "0 40px",
             }}
           >
-            {caption}
-          </span>
-        </div>
+            <span
+              style={{
+                color: colors.text,
+                fontSize: 20,
+                textAlign: "center",
+                opacity: Math.min(1, (frame - 10) / 20),
+              }}
+            >
+              {caption}
+            </span>
+          </div>
+        </Flyout>
       )}
     </div>
   );

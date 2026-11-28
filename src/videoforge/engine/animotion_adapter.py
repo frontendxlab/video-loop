@@ -12,6 +12,7 @@ import json
 from typing import Any
 
 from videoforge.design_tokens import animotion_theme_stub
+from videoforge.animotion.flyout_block import css_for as _flyout_css_for_one, data_anim as _flyout_data_anim
 
 
 def get_animotion_render_config() -> dict[str, Any]:
@@ -143,6 +144,8 @@ def _build_scene_html(
         return _html_title(t, title, payload, dur, fps)
     elif kind == "bullets":
         return _html_bullets(t, title, payload, dur, fps)
+    elif kind == "image":
+        return _html_image(t, title, payload, dur, fps)
     elif kind in ("code", "diff"):
         return _html_code(t, title, payload, dur, fps)
     elif kind in ("chart", "bar-chart"):
@@ -161,6 +164,62 @@ def _anim_attrs(start: int, end: int, anim: str = "fade-up") -> str:
     return f'class="anim-element" data-start="{start}" data-end="{end}" data-anim="{anim}"'
 
 
+def _flyout_css_for(specs: list[tuple[str, str]]) -> str:
+    """Emit combined FlyoutBlock CSS for the given (preset, axis) pairs.
+
+    Used by per-scene CSS blocks to bring in @keyframes + animation rules
+    derived from config/spring-tokens.json. The cubic-bezier numbers and
+    durations are computed by spring_tokens.spring_for_engine(Engine.ANIMOTION,
+    preset) — see src/videoforge/animotion/flyout_block.py.
+
+    Each preset+axis pair is a CSS animation name of the form
+    `flyout-<preset>-<axis>`; data-anim must match exactly.
+    """
+    parts: list[str] = []
+    for preset, axis in specs:
+        block = _flyout_css_for_one(preset, axis)
+        parts.append(block["keyframes"])
+        parts.append(block["rule"])
+    return "\n".join(parts)
+
+
+def _html_image(
+    t: _Theme, title: str, payload: dict[str, Any],
+    duration_frames: int, fps: int,
+) -> tuple[str, str]:
+    """Image kind: image card flies in via `pop` preset on the scale axis.
+
+    Caption slides in on a separate animation (`glide`) with a delay.
+    """
+    src = payload.get("src", "")
+    caption = payload.get("caption", "")
+    s_end = int(duration_frames * 0.4)
+    c_end = int(duration_frames * 0.8)
+
+    lines = [
+        f'<div {_anim_attrs(0, s_end, "flyout-pop-scale")} '
+        f'style="position:absolute;left:50%;top:{int(t.height*0.18)}px;'
+        f'transform:translateX(-50%);width:{int(t.width*0.7)}px;'
+        f'height:{int(t.height*0.55)}px;'
+        f'background:linear-gradient(135deg, {t.panel_bg} 0%, {t.bg} 100%);'
+        f'border:1px solid rgba(148,163,184,0.18);border-radius:12px;'
+        f'overflow:hidden;display:flex;align-items:center;justify-content:center;">'
+        f'<img src="{_esc(src)}" alt="{_esc(title)}" '
+        f'style="max-width:100%;max-height:100%;object-fit:contain;"/>'
+        f'</div>',
+    ]
+    if caption:
+        lines.append(
+            f'<div {_anim_attrs(int(duration_frames*0.35), c_end, "flyout-glide-y")} '
+            f'style="position:absolute;left:0;right:0;bottom:{int(t.height*0.1)}px;'
+            f'text-align:center;padding:0 10%;">'
+            f'<p style="font-family:{t.body_font};font-size:24px;color:rgba(229,238,248,0.75);'
+            f'line-height:1.5;">{_esc(caption)}</p></div>'
+        )
+    css = _flyout_css_for([("pop", "scale"), ("glide", "y")]) + "\n.anim-element { transition: none; }"
+    return "\n".join(lines), css
+
+
 def _html_title(
     t: _Theme, title: str, payload: dict[str, Any],
     duration_frames: int, fps: int,
@@ -173,19 +232,24 @@ def _html_title(
     x_end = int(duration_frames * 0.8)
     p_end = int(duration_frames * 0.2)
 
+    # Spring-driven flyout: title rises via the `flyout` preset on the y-axis.
+    title_anim = "flyout-flyout-y"
+    subtitle_anim = "flyout-flyout-y"
+    text_anim = "flyout-flyout-y"
+
     lines = [
-        f'<div {_anim_attrs(0, t_end, "fade-up")} style="text-align:center;padding-top:{t.height*0.28}px">',
+        f'<div {_anim_attrs(0, t_end, title_anim)} style="text-align:center;padding-top:{t.height*0.28}px">',
         f'<h1 style="font-family:{t.heading_font};font-size:56px;font-weight:700;color:{t.text_color};">{_esc(title)}</h1>',
         "</div>",
     ]
     if subtitle:
-        lines.insert(1, f'<div {_anim_attrs(p_end, s_end, "fade-up")} style="text-align:center;margin-top:{t.height*0.02}px">'
+        lines.insert(1, f'<div {_anim_attrs(p_end, s_end, subtitle_anim)} style="text-align:center;margin-top:{t.height*0.02}px">'
                          f'<p style="font-family:{t.body_font};font-size:28px;color:{t.accent};">{_esc(subtitle)}</p></div>')
     if text:
-        lines.append(f'<div {_anim_attrs(s_end, x_end, "fade-up")} style="text-align:center;margin-top:{t.height*0.02}px;padding:0 10%">'
+        lines.append(f'<div {_anim_attrs(s_end, x_end, text_anim)} style="text-align:center;margin-top:{t.height*0.02}px;padding:0 10%">'
                      f'<p style="font-family:{t.body_font};font-size:22px;color:rgba(229,238,248,0.65);line-height:1.6;">{_esc(text)}</p></div>')
 
-    css = ".anim-element { transition: none; }"
+    css = _flyout_css_for([("flyout", "y")]) + "\n.anim-element { transition: none; }"
     return "\n".join(lines), css
 
 
@@ -196,8 +260,14 @@ def _html_bullets(
     points = payload.get("points", [])
     points = list(points)[:8]
 
+    # Spring-driven flyout for bullets: title + each bullet fly in from y-axis
+    # using the `flyout` preset. Per-bullet animations reuse the same keyframe
+    # rule (CSS animations are start-relative), so we only emit it once.
+    title_anim = "flyout-flyout-y"
+    point_anim = "flyout-flyout-y"
+
     lines = [
-        f'<div {_anim_attrs(0, int(duration_frames*0.15), "fade-up")} style="padding:{t.height*0.1}px {t.width*0.08}px 0">'
+        f'<div {_anim_attrs(0, int(duration_frames*0.15), title_anim)} style="padding:{t.height*0.1}px {t.width*0.08}px 0">'
         f'<h2 style="font-family:{t.heading_font};font-size:36px;font-weight:600;color:{t.text_color};">{_esc(title)}</h2></div>',
     ]
 
@@ -209,7 +279,7 @@ def _html_bullets(
         s = start_offset + i * per_point
         e = s + per_point
         lines.append(
-            f'<div {_anim_attrs(s, e, "fade-left")} '
+            f'<div {_anim_attrs(s, e, point_anim)} '
             f'style="padding:{t.height*0.015}px {t.width*0.12}px 0 {t.width*0.12}px;">'
             f'<p style="font-family:{t.body_font};font-size:24px;line-height:1.5;'
             f'color:{t.text_color};">'
@@ -217,9 +287,7 @@ def _html_bullets(
             f'{_esc(pt)}</p></div>'
         )
 
-    css = """
-.anim-element { transition: none; }
-    """
+    css = _flyout_css_for([("flyout", "y")]) + "\n.anim-element { transition: none; }"
     return "\n".join(lines), css
 
 

@@ -1,0 +1,29 @@
+[
+  {
+    "type": "title",
+    "title": "Mixed Engine Demo",
+    "subtitle": "Remotion · Manim · Animotion · Hyperframes",
+    "text": "This video demonstrates 4 rendering engines working together in a single pipeline."
+  },
+  {
+    "type": "bullet",
+    "title": "Bullet Layout — Animotion",
+    "points": [
+      "Animotion handles CSS keyframe animations",
+      "Best for simple text reveals and transitions",
+      "Lightweight, fast, CSS-native"
+    ],
+    "text": "Animotion uses CSS keyframe animations"
+  },
+  {
+    "type": "diagram",
+    "title": "Architecture — Manim",
+    "text": "Manim renders mathematical diagrams with precise coordinate control."
+  },
+  {
+    "type": "kinetic-text",
+    "title": "Powered by Hyperframes",
+    "cta": "Learn more at videoforge.dev",
+    "text": "Hyperframes brings HTML+GSAP rendering with kinetic typography and smooth transitions."
+  }
+]

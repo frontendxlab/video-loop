@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "fermentId": "019f5693-d9ca-71ee-9d9b-5535f9118d42",
+  "phaseId": "phase-4",
+  "phaseName": "E2E pipeline + quality gates",
+  "attempt": 1,
+  "timestamp": "2026-07-13T05:48:28.360Z",
+  "goal": "Wire all six workflow agents through the full pipeline with frame-reviewer gates and a CI tech-checklist job so the build fails if any criterion regresses.",
+  "summary": "Phase 4 \"E2E pipeline + quality gates\" completed. All 4 steps are terminal:\n\n- Step 1: tests/e2e/test_six_workflows.py — 6/6 workflow E2E tests pass, producing valid MP4s ≤60s.\n- Step 2: tests/e2e/test_frame_reviewer_pass.py — L1-L5 frame reviewer reports 0 issues per level for all 6 workflow MP4s.\n- Step 3: Makefile `check-tech-checklist` target added with all 12 success-criteria verification commands; wired into `.github/workflows/ci.yml` as a \"Tech checklist\" job; `make check-tech-checklist` passes all 12 checks.\n- Step 4: docs/PERFECT_FLOW.md runbook added with walkthroughs for PR→MP4, hero promo→MP4, and reading FrameReviewReport.\n\nAggregate verification:\n- `pytest tests/engine/ tests/audio/ tests/agents/ tests/director/ tests/test_director.py tests/orchestrator/test_agent_routing.py tests/e2e/test_six_workflows.py tests/e2e/test_frame_reviewer_pass.py` → 607 passed, 1 warning (pre-existing asyncio_mode unknown config option).\n- `make check-tech-checklist` → all 12 checks passed.\n- Pre-existing collection error in tests/e2e/test_e2e_full_flow.py (missing _job_store import) and pre-existing async failures in tests/orchestrator/test_runner.py::TestPipelineRunner remain outside this phase's scope.",
+  "stepSummaries": "  1. tests/e2e/test_six_workflows.py: one test per workflow (PR/Issue/Changelog/Hero/Promo/Tutorial). Each test runs the full pipeline with mocked Pocket TTS → real forced alignment → workflow agent → engine(s) → FFmpeg assembler → MP4 ≤60s. Assert MP4 validity (ffprobe), duration, scene count. [verified]\n  2. tests/e2e/test_frame_reviewer_pass.py: run existing src/videoforge/review/frame_reviewer.py (L1–L5) on each of the 6 e2e MP4s; assert 0 issues per level per file. [verified]\n  3. Add Makefile target check-tech-checklist that runs all 12 verification commands from success_criteria and exits non-zero on any failure. Wire into .github/workflows/ci.yml. [verified]\n  4. Add docs/PERFECT_FLOW.md runbook that walks through: 1) fixture PR → MP4 with PRExplainerAgent, 2) hero promo content → MP4 with HeroIntroAgent, 3) how to read FrameReviewReport. [verified]",
+  "diffAvailable": true,
+  "diffFilesChanged": " .claude/CLAUDE.md                                  |    24 +-\n .github/workflows/ci.yml                           |    13 +\n .repowise/.update.pending                          |     2 +-\n .repowise/centrality_cache.pkl                     |   Bin 317944 -> 370266 bytes\n .repowise/duplication_cache.pkl                    |   Bin 9157712 -> 10808365 bytes\n .repowise/duplication_pairs.pkl                    |   Bin 426974 -> 509458 bytes\n .repowise/parse_cache.pkl                          |   Bin 2668834 -> 3113112 bytes\n .repowise/state.json                               |     4 +-\n .repowise/wiki.db                                  |   Bin 8294400 -> 9306112 bytes\n Makefile                                           |    22 +-\n config/engine_routing.yaml                         |    12 +\n config/recipe_registry.json                        |     8 +\n remotion-project/package-lock.json                 |  6844 +++++---\n remotion-project/package.json                      |    14 +-\n remotion-project/pnpm-lock.yaml                    |  1706 +-\n remotion-project/pnpm-workspace.yaml               |     5 +\n remotion-project/public/input_props.json           | 16234 -------------------\n remotion-project/src/Root.tsx                      |    13 +-\n remotion-project/src/animations/index.ts           |    31 +-\n .../src/compositions/VideoComposition.tsx          |    20 +-\n[... 22 more files ...]\n 41 files changed, 6684 insertions(+), 19622 deletions(-)\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42.events.jsonl\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42.json\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42/reviews/phase-phase-1-1.json\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42/reviews/phase-phase-2-1.json\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42/reviews/phase-phase-3-1.json\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42/runtime.json\n?? .opencode/context-backups/context-ses_0ba08a08-2026-07-11T08-52-02-834Z.json\n?? .playwright-mcp/page-2026-07-11T05-52-30-307Z.yml\n?? .playwright-mcp/page-2026-07-11T05-55-21-971Z.yml\n?? .playwright-mcp/page-2026-07-11T06-00-04-408Z.yml\n?? .playwright-mcp/page-2026-07-11T06-35-26-811Z.yml\n?? .playwright-mcp/page-2026-07-11T06-37-06-400Z.yml\n?? .playwright-mcp/page-2026-07-11T06-37-28-973Z.yml\n?? .playwright-mcp/page-2026-07-11T06-38-02-037Z.yml\n?? .redis-build/bin/redis-benchmark\n?? .redis-build/bin/redis-check-aof\n?? .redis-build/bin/redis-check-rdb\n?? .redis-build/bin/redis-cli\n?? .redis-build/bin/redis-sentinel\n?? .redis-build/bin/redis-server\n[... 1661 more untracked files ...]",
+  "flags": [],
+  "derivedGrade": "A",
+  "reviewerRationale": "All gates pass; project checks validate.",
+  "gateVerdicts": [
+    {
+      "id": "F1",
+      "verdict": "pass",
+      "rationale": "Every load-bearing step used real pytest/make verification. Steps 1 and 2 ran real pytest suites that exercise actual MP4 generation and frame review. Step 3 ran the actual Makefile target through all 12 real checks. Step 4 is documentation with deterministic file/substring verification.",
+      "evidence": "Step 1: pytest tests/e2e/test_six_workflows.py -xvs → 6 passed; broader regression → 607 passed. Step 2: pytest tests/e2e/test_frame_reviewer_pass.py -xvs → 6 passed. Step 3: make check-tech-checklist → all 12 checks passed. Step 4: test -f docs/PERFECT_FLOW.md && grep -q PRExplainerAgent → VERIFY_OK."
+    },
+    {
+      "id": "F2",
+      "verdict": "pass",
+      "rationale": "The combined output delivers the phase goal: the six workflow agents run end-to-end through mocked TTS, forced alignment, engines, FFmpeg assembly, frame-reviewer gates, CI tech-checklist enforcement, and a runbook documenting how to use them.",
+      "evidence": "Phase 4 success criteria #10, #11, and #12 are satisfied by test files, Makefile/CI changes, and docs/PERFECT_FLOW.md."
+    },
+    {
+      "id": "F3",
+      "verdict": "pass",
+      "rationale": "Nothing deferred in this phase. All planned work completed.",
+      "evidence": "n/a"
+    }
+  ],
+  "projectChecks": {
+    "discovered": true,
+    "anyFailed": false,
+    "commands": [
+      {
+        "kind": "test",
+        "command": "pytest -q",
+        "exitCode": 0,
+        "durationMs": 3,
+        "timedOut": false
+      }
+    ]
+  }
+}

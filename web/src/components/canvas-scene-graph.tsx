@@ -241,7 +241,7 @@ export function CanvasSceneGraph({ scenes, selectedId, onSelect }: CanvasSceneGr
   const onMouseUp = useCallback(() => { panning.current = false }, [])
 
   /* ─── Wheel zoom (non-passive via ref pattern) ─── */
-  const wheelHandlerRef = useRef<(e: WheelEvent) => void>()
+  const wheelHandlerRef = useRef<(e: WheelEvent) => void>(() => {})
   wheelHandlerRef.current = useCallback((e: WheelEvent) => {
     const el = containerRef.current
     if (!el) return

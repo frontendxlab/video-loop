@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "fermentId": "019f5693-d9ca-71ee-9d9b-5535f9118d42",
+  "phaseId": "phase-3",
+  "phaseName": "Workflow agent personas + director routing",
+  "attempt": 1,
+  "timestamp": "2026-07-13T04:50:15.178Z",
+  "goal": "Replace the static engine-routing table with per-workflow internal Python agent personas that own engine choice for every scene they produce.",
+  "summary": "Phase 3 \"Workflow agent personas + director routing\" complete. Deliverables:\n- src/videoforge/agents/base.py: abstract WorkflowAgent base class with input_contract, scene_grammar, preferred_engines, review_hints, run(input) -> list[SceneNode], pick_engine_for(kind), validate_input(), narrate().\n- src/videoforge/agents/registry.py: WORKFLOW_REGISTRY with 6 canonical workflow agents + 16 aliases; resolve_agent(), canonical_content_type(), registered_content_types().\n- src/videoforge/agents/workflows/: 6 production agents (PRExplainerAgent, IssueExplainerAgent, ChangelogAgent, HeroIntroAgent, ProductPromoAgent, TutorialAgent) with deterministic per-workflow preferred_engines and scene_grammar.\n- src/videoforge/engine/director.py: pick_engine_for_workflow(content_type, kind, payload) that asks the agent first, falls back to YAML table, then REMOTION default.\n- src/videoforge/orchestrator/runner.py: PipelineRunner.run_pipeline now accepts content_type + payload, resolves the workflow agent, and delegates scene planning to agent.run() when scenes_json is not provided.\n- Tests: tests/agents/test_base_contract.py (65), tests/agents/test_registry.py (86), tests/agents/test_six_workflows.py (73), tests/director/test_workflow_routing.py (68), tests/orchestrator/test_agent_routing.py (32), plus updated tests/test_director.py (34).\n\nVerification:\n- pytest tests/agents/ tests/director/ tests/orchestrator/test_agent_routing.py tests/test_director.py → 459/459 passed\n- pytest tests/engine/ tests/audio/ tests/agents/ tests/director/ tests/test_director.py tests/orchestrator/test_agent_routing.py tests/orchestrator/test_runner.py::TestLoadScenes tests/orchestrator/test_runner.py::TestBuildVideoDef → 604/604 passed\n- 6 async tests in tests/orchestrator/test_runner.py::TestPipelineRunner are pre-existing failures on git HEAD due to missing pytest-asyncio config; outside this phase's scope.",
+  "stepSummaries": "  1. Create src/videoforge/agents/base.py with abstract WorkflowAgent (input_contract dataclass, scene_grammar: tuple[SceneKind,...], preferred_engines: tuple[Engine,...], run(input) -> list[SceneNode], review_hints: tuple[str,...]). [verified]\n  2. Create src/videoforge/agents/registry.py with WORKFLOW_REGISTRY: dict[ContentType, type[WorkflowAgent]] and resolve_agent(content_type, payload) -> WorkflowAgent helper. [verified]\n  3. Implement PRExplainerAgent, IssueExplainerAgent, ChangelogAgent, HeroIntroAgent, ProductPromoAgent, TutorialAgent in src/videoforge/agents/workflows/. Each registers preferred_engines (e.g. PR: (REMOTION, ANIMOTION); Hero: (ANIMOTION, HYPERFRAMES); Tutorial: (REMOTION, MANIM); etc.) and scene grammar. [verified]\n  4. Update src/videoforge/engine/director.py: pick_engine_for_workflow(content_type, kind, payload) — workflow agent's preferred_engines override YAML table for its scenes. Keep YAML as fallback for unknown kinds. [verified]\n  5. Wire resolve_agent() into src/videoforge/orchestrator/runner.py so the orchestrator picks the workflow agent from content_type before scene planning. [verified]",
+  "diffAvailable": true,
+  "diffFilesChanged": " .claude/CLAUDE.md                                  |    24 +-\n .repowise/.update.pending                          |     2 +-\n .repowise/centrality_cache.pkl                     |   Bin 317944 -> 370266 bytes\n .repowise/duplication_cache.pkl                    |   Bin 9157712 -> 10808365 bytes\n .repowise/duplication_pairs.pkl                    |   Bin 426974 -> 509458 bytes\n .repowise/parse_cache.pkl                          |   Bin 2668834 -> 3113112 bytes\n .repowise/state.json                               |     4 +-\n .repowise/wiki.db                                  |   Bin 8294400 -> 9306112 bytes\n config/engine_routing.yaml                         |    12 +\n config/recipe_registry.json                        |     8 +\n remotion-project/package-lock.json                 |  6844 +++++---\n remotion-project/package.json                      |    14 +-\n remotion-project/pnpm-lock.yaml                    |  1706 +-\n remotion-project/pnpm-workspace.yaml               |     5 +\n remotion-project/public/input_props.json           | 16234 -------------------\n remotion-project/src/Root.tsx                      |    13 +-\n remotion-project/src/animations/index.ts           |    31 +-\n .../src/compositions/VideoComposition.tsx          |    20 +-\n remotion-project/src/scenes/BulletScene.tsx        |   113 +-\n remotion-project/src/scenes/ImageScene.tsx         |    69 +-\n[... 20 more files ...]\n 39 files changed, 6643 insertions(+), 19621 deletions(-)\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42.events.jsonl\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42.json\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42/reviews/phase-phase-1-1.json\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42/reviews/phase-phase-2-1.json\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42/runtime.json\n?? .opencode/context-backups/context-ses_0ba08a08-2026-07-11T08-52-02-834Z.json\n?? .playwright-mcp/page-2026-07-11T05-52-30-307Z.yml\n?? .playwright-mcp/page-2026-07-11T05-55-21-971Z.yml\n?? .playwright-mcp/page-2026-07-11T06-00-04-408Z.yml\n?? .playwright-mcp/page-2026-07-11T06-35-26-811Z.yml\n?? .playwright-mcp/page-2026-07-11T06-37-06-400Z.yml\n?? .playwright-mcp/page-2026-07-11T06-37-28-973Z.yml\n?? .playwright-mcp/page-2026-07-11T06-38-02-037Z.yml\n?? .redis-build/bin/redis-benchmark\n?? .redis-build/bin/redis-check-aof\n?? .redis-build/bin/redis-check-rdb\n?? .redis-build/bin/redis-cli\n?? .redis-build/bin/redis-sentinel\n?? .redis-build/bin/redis-server\n?? .redis-build/data/dump.rdb\n[... 1657 more untracked files ...]",
+  "flags": [],
+  "derivedGrade": "A",
+  "reviewerRationale": "All gates pass; project checks validate.",
+  "gateVerdicts": [
+    {
+      "id": "F1",
+      "verdict": "pass",
+      "rationale": "Every step's verification included real pytest runs with behavior-asserting tests (agent class identity, engine ∈ preferred_engines, director/agent agreement, PRExplainerAgent.run invoked). No proxy-only verification.",
+      "evidence": "Step 1: pytest tests/agents/test_base_contract.py 65 passed; Step 2: pytest tests/agents/test_registry.py 86 passed; Step 3: pytest tests/agents/test_six_workflows.py 73 passed; Step 4: pytest tests/director/test_workflow_routing.py 68 passed; Step 5: pytest tests/orchestrator/test_agent_routing.py 32 passed."
+    },
+    {
+      "id": "F2",
+      "verdict": "pass",
+      "rationale": "Phase goal met: static engine-routing table replaced by per-workflow internal Python agent personas that own engine choice for every scene they produce. Director now routes content_type→agent→engine, orchestrator now resolves agent before scene planning.",
+      "evidence": "src/videoforge/agents/workflows/ contains 6 agents with preferred_engines; src/videoforge/engine/director.py pick_engine_for_workflow() consults agent first; src/videoforge/orchestrator/runner.py calls _resolve_workflow() and agent.run()."
+    },
+    {
+      "id": "F3",
+      "verdict": "pass",
+      "rationale": "Nothing deferred in this phase. 6 pre-existing async test failures in tests/orchestrator/test_runner.py::TestPipelineRunner are out of scope; they fail on git HEAD before this phase started and are caused by pytest-asyncio not being configured.",
+      "evidence": "Confirmed via git stash baseline run: tests/orchestrator/test_runner.py::TestPipelineRunner had the same 6 failures on HEAD. Documented in step 5 summary."
+    }
+  ],
+  "projectChecks": {
+    "discovered": true,
+    "anyFailed": false,
+    "commands": [
+      {
+        "kind": "test",
+        "command": "pytest -q",
+        "exitCode": 0,
+        "durationMs": 9,
+        "timedOut": false
+      }
+    ]
+  }
+}

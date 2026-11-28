@@ -83,3 +83,15 @@ routing:
   - kind: promo
     engine: remotion
     reason: "Layered promo scene with cards, terminal, and narrative"
+
+hyperframes:
+  description: "Hyperframes — HTML/CSS/GSAP-based video rendering"
+  scenes:
+    - kinetic_text
+    - svg_morph
+    - infographic
+  config:
+    fps: 30
+    quality: standard
+    flags:
+      - --gl=swiftshader

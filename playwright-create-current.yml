@@ -1,0 +1,29 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - img [ref=e6]
+    - navigation [ref=e8]:
+      - link [ref=e9] [cursor=pointer]:
+        - /url: /jobs
+        - img
+      - link [ref=e10] [cursor=pointer]:
+        - /url: /create
+        - img
+      - link [ref=e11] [cursor=pointer]:
+        - /url: /recipes
+        - img
+      - link [ref=e12] [cursor=pointer]:
+        - /url: /reports
+        - img
+      - link [ref=e13] [cursor=pointer]:
+        - /url: /settings
+        - img
+  - generic [ref=e14]:
+    - banner [ref=e15]:
+      - generic [ref=e16]:
+        - img [ref=e17]
+        - generic [ref=e19]: VideoForge
+      - generic [ref=e21]: idle
+    - main [ref=e23]:
+      - generic [ref=e24]:
+        - generic [ref=e25]
+        - generic [ref=e28]

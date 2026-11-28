@@ -1,4 +1,4 @@
-import type { FlowNode, FlowEdge, CanvasNode, Position, Size, LayoutConfig } from '@/types/canvas'
+import type { FlowNode, FlowEdge, CanvasNode, Position, LayoutConfig } from '@/types/canvas'
 import { DEFAULT_LAYOUT } from '@/types/canvas'
 
 /**

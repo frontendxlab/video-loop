@@ -25,6 +25,7 @@ from pathlib import Path
 import typer
 from typing_extensions import Annotated
 
+from videoforge.audio.forced_align import forced_align
 from videoforge.design_tokens import remotion_style_defaults
 from videoforge.engine.tts import wav_duration
 from videoforge.paths import (
@@ -145,8 +146,13 @@ def build(
                 wav_path.write_bytes(resp.content)
                 dur = wav_duration(wav_path)
                 scene["duration"] = max(1, int(dur * 30))
-                scene["wordTimestamps"] = _estimate_timestamps(text.split(), dur)
-                logger.info("  -> %.1fs, %d words", dur, len(text.split()))
+                # Real word timings via forced alignment (aeneas / whisper / espeak).
+                # Never fabricate timestamps from a flat split — even distribution drifts
+                # systematically off the synthesized audio and corrupts every caption /
+                # getStepProgress reveal.
+                aligned = forced_align(text, str(wav_path))
+                scene["wordTimestamps"] = list(aligned)
+                logger.info("  -> %.1fs, %d words (align: %s)", dur, len(text.split()), aligned.metadata.source if aligned.metadata else "n/a")
             else:
                 logger.warning("  TTS failed: %d", resp.status_code)
                 scene["duration"] = max(30, len(text.split()) * 4)
@@ -315,12 +321,9 @@ def _compute_video_def_hash(video_def: dict) -> str:
     return hashlib.sha256(data.encode()).hexdigest()[:16]
 
 
-def _estimate_timestamps(words: list[str], dur: float) -> list[dict]:
-    if not words:
-        return []
-    pm = (dur * 1000) / len(words)
-    return [{"text": w, "startMs": round(i * pm), "endMs": round((i + 1) * pm)} for i, w in enumerate(words)]
-
+# NOTE: the previous even-distribution helper `_estimate_timestamps` has been
+# removed. Word timings must come from forced alignment via
+# `videoforge.audio.forced_align.forced_align` against the synthesized WAV.
 
 if __name__ == "__main__":
     app()

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { SceneTable } from '@/components/job-detail/SceneTable'
 import type { SceneInfo } from '@/types/job'
@@ -9,7 +9,7 @@ function makeScene(id: string, overrides: Partial<SceneInfo> = {}): SceneInfo {
 
 describe('SceneTable', () => {
   it('renders empty state', () => {
-    const { container } = render(<SceneTable scenes={[]} jobId="job_001" />)
+    render(<SceneTable scenes={[]} jobId="job_001" />)
     expect(screen.getByText('No scenes yet')).toBeDefined()
   })
 

@@ -91,22 +91,26 @@ interface VideoCompositionProps {
   captions: CaptionWord[];
   voice: string;
   style: { primaryColor: string; font: string; codeTheme: string };
+  fps?: number;
+  width?: number;
+  height?: number;
 }
 
-const SceneRenderer: React.FC<{ scene: SceneData; frameOffset: number }> = ({ scene, frameOffset }) => {
+const SceneRenderer: React.FC<{ scene: SceneData; frameOffset: number; width: number; height: number; scale: number }> = ({ scene, frameOffset, width, height, scale }) => {
   const dur = scene.duration;
   const ts = scene.wordTimestamps;
   const sf = frameOffset;
+  const rp = { width, height, scale }; // responsive props
   switch (scene.type) {
     case "title":
     case "quote":
-      return <TitleScene title={scene.title || ""} subtitle={scene.subtitle} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
+      return <TitleScene title={scene.title || ""} subtitle={scene.subtitle} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} {...rp} />;
     case "code":
     case "diff":
       return <CodeScene code={scene.code || ""} lang={scene.lang || "text"} highlightLines={[]} caption={scene.caption} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
     case "bullet":
     case "bullets":
-      return <BulletScene points={scene.points || []} title={scene.title || scene.caption} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
+      return <BulletScene points={scene.points || []} title={scene.title || scene.caption} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} {...rp} />;
     case "image":
       return <ImageScene src={scene.src || ""} caption={scene.caption} duration={dur} wordTimestamps={ts} sceneStartFrame={sf} />;
     case "outro":
@@ -166,10 +170,14 @@ const ScopedCaption: React.FC<{ words: CaptionWord[]; sceneStartFrame: number; s
   return <CaptionOverlay words={sceneWords} fps={fps} />;
 };
 
-export const VideoComposition: React.FC<VideoCompositionProps> = ({ scenes, audioTracks, captions }) => {
+export const VideoComposition: React.FC<VideoCompositionProps> = ({ scenes, audioTracks, captions, fps = 30, width = 1920, height = 1080 }) => {
   if (!scenes || scenes.length === 0) {
     return <AbsoluteFill style={{ background: colors.background }} />;
   }
+
+  const scaleX = width / 1920;
+  const scaleY = height / 1080;
+  const scale = Math.min(scaleX, scaleY);
 
   let frameOffset = 0;
   const sceneElements: React.ReactNode[] = [];
@@ -182,7 +190,7 @@ export const VideoComposition: React.FC<VideoCompositionProps> = ({ scenes, audi
 
     sceneElements.push(
       <Sequence key={`scene-${i}`} from={frameOffset} durationInFrames={dur}>
-        <SceneRenderer scene={scenes[i]} frameOffset={frameOffset} />
+        <SceneRenderer scene={scenes[i]} frameOffset={frameOffset} width={width} height={height} scale={scale} />
       </Sequence>
     );
 
@@ -201,7 +209,7 @@ export const VideoComposition: React.FC<VideoCompositionProps> = ({ scenes, audi
         words={captions}
         sceneStartFrame={frameOffset}
         sceneEndFrame={frameOffset + dur}
-        fps={30}
+        fps={fps}
       />
     );
 

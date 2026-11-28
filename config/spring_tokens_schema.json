@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VideoForge Spring Tokens",
+  "description": "Unified spring-physics token contract consumed by Remotion, Manim, Animotion, and Hyperframes. Each engine maps these four primitives onto its native animation primitive (spring() config, rate function params, CSS cubic-bezier points, bezier control points).",
+  "type": "object",
+  "required": ["version", "presets"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Schema version. Bump when preset shape changes."
+    },
+    "presets": {
+      "type": "object",
+      "required": ["flyout", "pop", "glide", "hero"],
+      "properties": {
+        "flyout": { "$ref": "#/definitions/springPreset" },
+        "pop":    { "$ref": "#/definitions/springPreset" },
+        "glide":  { "$ref": "#/definitions/springPreset" },
+        "hero":   { "$ref": "#/definitions/springPreset" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "definitions": {
+    "springPreset": {
+      "type": "object",
+      "required": ["mass", "damping", "stiffness", "initialVelocity"],
+      "properties": {
+        "mass": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100,
+          "description": "Inertial mass. Higher = slower acceleration, more momentum."
+        },
+        "damping": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100,
+          "description": "Friction. Higher = less oscillation, faster settle."
+        },
+        "stiffness": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "description": "Spring constant. Higher = faster return to rest."
+        },
+        "initialVelocity": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "Starting velocity in units/sec. Negative = reverse motion."
+        },
+        "description": {
+          "type": "string",
+          "description": "Human-readable intent for this preset."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

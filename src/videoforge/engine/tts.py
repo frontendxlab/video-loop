@@ -63,12 +63,17 @@ def generate_audio(
     # Get actual duration from WAV file size
     duration = _wav_duration(path)
 
-    # Prefer forced alignment (real word boundaries) when module available
+    # Real word timings via forced alignment (aeneas / whisper / espeak-ng).
+    # We never fabricate timestamps from a flat even split — that drifts
+    # systematically off the synthesized audio and corrupts every caption /
+    # getStepProgress reveal. If alignment fails entirely, we return an empty
+    # list and log loudly; downstream consumers must surface this as a gap
+    # rather than silently substituting made-up timings.
     words = text.split()
-    word_timestamps: list[WordTiming]
+    word_timestamps: list[WordTiming] = []
     alignment_metadata: dict[str, object] = {
-        "source": "estimated",
-        "confidence": 0.2,
+        "source": "none",
+        "confidence": 0.0,
         "fallback_used": True,
     }
     try:
@@ -86,8 +91,21 @@ def generate_audio(
                 "fallback_used": meta.fallback_used,
                 "attempted_backends": list(meta.attempted_backends),
             }
-    except Exception:
-        word_timestamps = _estimate_word_timestamps(words, duration)
+    except Exception as exc:
+        # Forced alignment failed entirely. Surface as a warning rather than
+        # silently fabricating — better no captions than wrong captions.
+        logger.warning(
+            "generate_audio: forced_align failed (%s) for %d words; "
+            "returning empty word_timestamps",
+            exc, len(words),
+        )
+        word_timestamps = []
+        alignment_metadata = {
+            "source": "failed",
+            "confidence": 0.0,
+            "fallback_used": True,
+            "error": str(exc),
+        }
 
     return {
         "audio_path": str(path.resolve()),
@@ -111,19 +129,9 @@ def wav_duration(path: Path) -> float:
 _wav_duration = wav_duration  # alias for backward compat
 
 
-def _estimate_word_timestamps(words: list[str], total_duration: float) -> list[WordTiming]:
-    """Distribute total duration evenly across words."""
-    if not words:
-        return []
-    per_word_ms = (total_duration * 1000) / len(words)
-    result = []
-    for i, w in enumerate(words):
-        result.append(WordTiming(
-            text=w,
-            startMs=round(i * per_word_ms),
-            endMs=round((i + 1) * per_word_ms),
-        ))
-    return result
+# NOTE: the previous even-distribution helper `_estimate_word_timestamps` has
+# been removed. Word timings must come from forced alignment via
+# `videoforge.audio.forced_align.forced_align` against the synthesized WAV.
 
 
 def build_scene_timing(

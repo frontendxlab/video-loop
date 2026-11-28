@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Separator } from "@/components/ui/separator";
 import { PromptInput } from "@/components/create-flow/prompt-input";
 import { CreateOptionsPanel } from "@/components/create-flow/create-options";
+import { PlatformPicker } from "@/components/create-flow/platform-picker";
 import { GrillPanel } from "@/components/create-flow/grill-panel";
 import { RecipePicker } from "@/components/create-flow/recipe-picker";
 import { TemplatePicker } from "@/components/create-flow/template-picker";
@@ -169,6 +170,11 @@ export function CreatePage() {
               />
               <RecipePicker selected={selectedRecipe} onSelect={setSelectedRecipe} disabled={grillLoading || jobLoading} />
               <CreateOptionsPanel options={options} onChange={setOptions} disabled={grillLoading || jobLoading} />
+              <PlatformPicker
+                platform={options.platform}
+                aspectRatio={options.aspectRatio}
+                onChange={(platform, aspectRatio) => setOptions(prev => ({ ...prev, platform, aspectRatio }))}
+              />
               <div className="flex gap-2 pt-2">
                 <Button onClick={handleGrill} disabled={!canGrill}>
                   {grillLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Grilling...</> : <><Sparkles className="mr-2 h-4 w-4" />Grill me</>}

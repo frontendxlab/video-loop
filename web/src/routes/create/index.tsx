@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CreatePage } from "@/components/create-flow/create-page";
+import { ChatCreatePage } from "@/components/create-flow/chat-create-page";
 
 export const Route = createFileRoute("/create/")({
-  component: CreatePage,
+  component: ChatCreatePage,
 });

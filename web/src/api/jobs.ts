@@ -4,6 +4,13 @@ import type { CreateOptions, GrillResult } from "@/contracts/create";
 import { CreateJobRequestSchema, GrillResultSchema, GrillStartResponseSchema, GrillTurnResponseSchema } from "@/contracts/create";
 import type { GrillStartResponse, GrillTurnResponse } from "@/contracts/create";
 
+export interface CreateJobPayload {
+  prompt: string;
+  options: CreateOptions;
+  scenesOverride?: string;
+  grillSessionId?: string;
+}
+
 const BASE = "/api/jobs";
 
 export interface CreateJobResponse {

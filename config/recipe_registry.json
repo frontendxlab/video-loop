@@ -635,6 +635,14 @@
         {"check": "screen content UV-mapped correctly without distortion", "severity": "warn"},
         {"check": "device edges anti-aliased against background", "severity": "warn"}
       ]
+    },
+    {
+      "id": "hyperframes_kinetic",
+      "name": "Kinetic Typography",
+      "preferred_engine": "hyperframes",
+      "scene_kind": "kinetic_text",
+      "description": "Animated text with kinetic typography effects using Hyperframes",
+      "prompt_hint": "Create kinetic typography video with text animations"
     }
   ]
 }

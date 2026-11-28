@@ -20,8 +20,15 @@ export interface ProviderModelsResult {
 }
 
 /** Map settings provider config to flat provider+model options used by selects. */
+type ProviderConfigLike = {
+  provider: string;
+  label: string;
+  defaultModel: string;
+  models: Array<{ id: string; label: string; maxTokens: number }>;
+};
+
 function toOptions(
-  providers: typeof DEFAULT_SETTINGS.providers,
+  providers: ProviderConfigLike[],
 ): Pick<ProviderModelsResult, "providers" | "modelsByProvider"> {
   return {
     providers: providers.map((p) => ({ value: p.provider, label: p.label })),
@@ -52,14 +59,7 @@ export function useProviderModels(): ProviderModelsResult {
     fetch("/api/settings/provider-status")
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<{
-          providers: Array<{
-            provider: string;
-            label: string;
-            defaultModel: string;
-            models: Array<{ id: string; label: string; maxTokens: number }>;
-          }>;
-        }>;
+        return res.json() as Promise<{ providers: ProviderConfigLike[] }>;
       })
       .then((data) => {
         if (cancelled) return;

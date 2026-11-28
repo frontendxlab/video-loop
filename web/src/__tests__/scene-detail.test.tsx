@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { SceneDetail } from '@/components/scene-detail'
 import { Engine, SceneKind, type SceneNode } from '@/lib/ir-types'

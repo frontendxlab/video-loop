@@ -205,7 +205,12 @@ class TestGenerateAudioMetadata:
         assert meta["attempted_backends"] == ["aeneas", "whisper"]
 
     def test_alignment_metadata_fallback_when_forced_align_raises(self, tmp_path: Path):
-        """When forced_align raises, metadata shows estimated."""
+        """When forced_align raises, metadata reflects failure and no fabricated timings are returned.
+
+        We no longer fall back to even-distribution word timestamps — that's
+        the regression `test_no_fabricated_timings.py` prevents.  Surface the
+        failure in metadata + an empty word_timestamps list.
+        """
         wav = tmp_path / "audio.wav"
         from videoforge.engine.tts import generate_audio
 
@@ -223,9 +228,10 @@ class TestGenerateAudioMetadata:
             result = generate_audio("Hello world", str(wav))
 
         assert "alignment_metadata" in result
-        assert result["alignment_metadata"]["source"] == "estimated"
-        assert result["alignment_metadata"]["confidence"] == 0.2
+        assert result["alignment_metadata"]["source"] == "failed"
         assert result["alignment_metadata"]["fallback_used"] is True
+        # Word timestamps must be empty — we never fabricate.
+        assert result["word_timestamps"] == []
 
 
 # ---------------------------------------------------------------------------

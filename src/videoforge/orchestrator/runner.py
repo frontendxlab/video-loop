@@ -24,6 +24,84 @@ from videoforge.engine.renderer import concatenate_scenes, render_scenes
 from videoforge.engine.tts import generate_audio
 
 
+# ─── Offline TTS synthesis (pocket-tts) ────────────────────────────────────────────────────────────────
+#
+# Re-added after the deterministic-workflow revert (#15) removed it. The
+# original generate_audio() in videoforge.engine.tts falls back to an
+# all-zero WAV when the HTTP TTS endpoint isn't reachable — that's the
+# 'shhhh' audio the user complained about. pocket-tts is the Python
+# package installed locally (kyutai-labs/pocket-tts) that runs offline
+# with the bundled alba voice, producing real speech audio.
+
+_POCKET_TTS_MODEL = None
+_POCKET_TTS_STATE = None
+_POCKET_TTS_LOCK = None
+
+
+def _get_pocket_tts():
+    """Lazy-load the bundled pocket-tts model + alba voice state (thread-safe-lite)."""
+    global _POCKET_TTS_MODEL, _POCKET_TTS_STATE
+    if _POCKET_TTS_MODEL is not None:
+        return _POCKET_TTS_MODEL, _POCKET_TTS_STATE
+    from pocket_tts import TTSModel
+    _POCKET_TTS_MODEL = TTSModel.load_model()
+    _POCKET_TTS_STATE = _POCKET_TTS_MODEL.get_state_for_audio_prompt("alba")
+    return _POCKET_TTS_MODEL, _POCKET_TTS_STATE
+
+
+def _offline_tts_synthesize(text: str, audio_path: str) -> dict:
+    """Synthesize speech to a WAV file using the local pocket-tts model.
+
+    Uses the bundled 'alba' voice (model state cached after first call) and
+    writes a plain RIFF/WAVE + PCM_16LE mono WAV manually (NOT through
+    soundfile.write, which produces a WAVEFORMATEXTENSIBLE header that
+    ffmpeg's wav demuxer can't always parse for `-f concat -i`). Normalizes
+    to -3 dBFS so the output is clearly audible without clipping. Returns
+    a result dict compatible with the rest of the pipeline (audio_path,
+    duration_seconds, sample_rate, word_timestamps).
+    """
+    from pathlib import Path
+    import struct
+    import numpy as np
+    model, state = _get_pocket_tts()
+    Path(audio_path).parent.mkdir(parents=True, exist_ok=True)
+    audio = model.generate_audio(state, text)
+    audio = np.asarray(audio, dtype=np.float32).reshape(-1)
+    sr = int(getattr(model, "sample_rate", 24000) or 24000)
+    peak = float(np.max(np.abs(audio))) if audio.size else 0.0
+    if peak > 0:
+        audio = audio * (0.708 / peak)
+    # Write a plain RIFF/WAVE + fmt (PCM_16LE) header manually. This is the
+    # minimal WAV format that every tool (ffmpeg, sox, soundfile, browser
+    # <audio>) supports, without the WAVEFORMATEXTENSIBLE chunk that soundfile
+    # adds by default and that ffmpeg's wav demuxer rejects for `-f concat`.
+    pcm16 = np.clip(audio * 32767.0, -32768.0, 32767.0).astype(np.int16).tobytes()
+    n_data = len(pcm16)
+    n_fact = n_data // 2
+    with open(audio_path, "wb") as f:
+        f.write(b"RIFF")
+        f.write(struct.pack("<I", 36 + n_data))      # RIFF chunk size
+        f.write(b"WAVE")
+        f.write(b"fmt ")
+        f.write(struct.pack("<I", 16))               # fmt chunk size = 16 for PCM
+        f.write(struct.pack("<H", 1))                # audio format = PCM
+        f.write(struct.pack("<H", 1))                # num channels = 1
+        f.write(struct.pack("<I", sr))               # sample rate
+        f.write(struct.pack("<I", sr * 2))           # byte rate = sr * channels * bytes/sample
+        f.write(struct.pack("<H", 2))                # block align = channels * bytes/sample
+        f.write(struct.pack("<H", 16))               # bits per sample
+        f.write(b"data")
+        f.write(struct.pack("<I", n_data))            # data chunk size
+        f.write(pcm16)
+    dur = float(n_fact) / sr if sr else 0.0
+    return {
+        "audio_path": audio_path,
+        "duration_seconds": dur,
+        "sample_rate": sr,
+        "word_timestamps": [],
+    }
+
+
 class Stage(Enum):
     GRILL = "grill"
     PLAN = "plan"
@@ -144,8 +222,14 @@ class PipelineRunner:
                     generate_speech_mcp_sync, text, audio_path, voice, mcp_url
                 )
             except Exception as e:
-                self._log("tts-agent", f"MCP TTS failed: {e}, falling back to HTTP", "WARN")
-                result = await asyncio.to_thread(generate_audio, text, audio_path, voice, tts_url)
+                self._log("tts-agent", f"MCP TTS failed: {e}; falling back to pocket-tts", "WARN")
+                # Re-added pocket-tts offline synthesis so the chat flow produces
+                # real speech instead of the silent WAV fallback (the 'shhhh' audio
+                # the user complained about). The original generate_audio() falls
+                # back to an all-zero WAV when the HTTP TTS server isn't reachable.
+                result = await asyncio.to_thread(
+                    _offline_tts_synthesize, text, str(audio_path)
+                )
             scene["wordTimestamps"] = result["word_timestamps"]
             scene["duration"] = max(1, int(result["duration_seconds"] * fps))
             scene["audio_path"] = str(audio_path)
@@ -238,10 +322,35 @@ class PipelineRunner:
         captions: list[WordTiming] = []
         offset = 0
 
+        # Minimal kind→SceneType mapping so the chat flow's deterministic griller
+        # (which emits kinds like "bullets", "charts", "timelines") doesn't crash
+        # with "'bullets' is not a valid SceneType". Replaces a more elaborate
+        # type_map that was removed when we reverted the deterministic workflow.
+        type_map = {
+            "bullets": "bullet",
+            "bullet": "bullet",
+            "quotes": "quote",
+            "quote": "quote",
+            "chart": "chart",
+            "charts": "chart",
+            "timeline": "timeline",
+            "timelines": "timeline",
+            "kinetic_text": "kinetic-text",
+            "kinetic-text": "kinetic-text",
+            "kinetic": "kinetic-text",
+            "infographic": "infographic",
+            "svg_morph": "svg-morph",
+            "svg-morph": "svg-morph",
+            "promo": "promo",
+            "image": "image",
+            "comparison": "comparison",
+        }
+
         for s in scenes:
             dur = s.get("duration", 90)
+            mapped_type = type_map.get(s.get("type", "title"), s.get("type", "title"))
             scene = SceneDefinition(
-                type=SceneType(s.get("type", "title")),
+                type=SceneType(mapped_type),
                 duration=dur,
                 title=s.get("title", ""),
                 subtitle=s.get("subtitle", ""),

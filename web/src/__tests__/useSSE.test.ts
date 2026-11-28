@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { useSSE } from '@/hooks/useSSE'
-import type { SSEEvent } from '@/types/sse'
 
 // ─── Mock EventSource for jsdom ─────────────────────────────────────────────
 

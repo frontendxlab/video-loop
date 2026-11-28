@@ -1,0 +1,239 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - img [ref=e6]
+    - navigation [ref=e8]:
+      - link [ref=e9] [cursor=pointer]:
+        - /url: /jobs
+        - img
+      - link [ref=e10] [cursor=pointer]:
+        - /url: /create
+        - img
+      - link [ref=e11] [cursor=pointer]:
+        - /url: /recipes
+        - img
+      - link [ref=e12] [cursor=pointer]:
+        - /url: /reports
+        - img
+      - link [ref=e13] [cursor=pointer]:
+        - /url: /settings
+        - img
+  - generic [ref=e14]:
+    - banner [ref=e15]:
+      - generic [ref=e16]:
+        - img [ref=e17]
+        - generic [ref=e19]: VideoForge
+      - generic [ref=e21]: idle
+    - main [ref=e23]:
+      - generic [ref=e24]:
+        - generic [ref=e25]:
+          - heading "Create video" [level=1] [ref=e26]
+          - paragraph [ref=e27]: Describe your video — we handle the rest
+        - generic [ref=e28]:
+          - generic [ref=e29]:
+            - generic [ref=e30]:
+              - generic [ref=e31]:
+                - heading "What do you want to create?" [level=3] [ref=e32]:
+                  - img [ref=e33]
+                  - text: What do you want to create?
+                - paragraph [ref=e35]: Describe topic, style, and key points for your video
+              - generic [ref=e36]:
+                - generic [ref=e37]:
+                  - generic [ref=e38]:
+                    - generic [ref=e39]: Video prompt
+                    - generic [ref=e40]: 135 / 10 min
+                  - textbox "Video prompt" [ref=e41]:
+                    - /placeholder: Describe video you want to create...
+                    - text: Create a 30-second educational overview video explaining what Claude is, how developers use it for AI applications, and why it matters.
+                - generic [ref=e42]:
+                  - generic [ref=e45]:
+                    - heading "Templates" [level=3] [ref=e46]
+                    - paragraph [ref=e47]: Pick video genre templates to guide scene planning
+                  - generic [ref=e50]:
+                    - button "Explainer educational Explain concept with diagrams, key points, and clear narration 1. title 2. diagram 3. bullets 4. outro" [ref=e51]:
+                      - generic [ref=e53]:
+                        - img [ref=e55]
+                        - generic [ref=e57]:
+                          - generic [ref=e58]:
+                            - generic [ref=e59]: Explainer
+                            - generic [ref=e60]: educational
+                          - paragraph [ref=e61]: Explain concept with diagrams, key points, and clear narration
+                      - generic [ref=e62]:
+                        - generic [ref=e63]: 1. title
+                        - generic [ref=e64]: 2. diagram
+                        - generic [ref=e65]: 3. bullets
+                        - generic [ref=e66]: 4. outro
+                    - button "Tutorial educational Step-by-step walkthrough with examples and clear instructions 1. title 2. code 3. bullets 4. outro" [ref=e67]:
+                      - generic [ref=e69]:
+                        - img [ref=e71]
+                        - generic [ref=e73]:
+                          - generic [ref=e74]:
+                            - generic [ref=e75]: Tutorial
+                            - generic [ref=e76]: educational
+                          - paragraph [ref=e77]: Step-by-step walkthrough with examples and clear instructions
+                      - generic [ref=e78]:
+                        - generic [ref=e79]: 1. title
+                        - generic [ref=e80]: 2. code
+                        - generic [ref=e81]: 3. bullets
+                        - generic [ref=e82]: 4. outro
+                    - button "Product Demo marketing Showcase product features with callouts, comparisons, and CTA 1. title 2. comparison 3. comparison 4. outro" [ref=e83]:
+                      - generic [ref=e85]:
+                        - img [ref=e87]
+                        - generic [ref=e89]:
+                          - generic [ref=e90]:
+                            - generic [ref=e91]: Product Demo
+                            - generic [ref=e92]: marketing
+                          - paragraph [ref=e93]: Showcase product features with callouts, comparisons, and CTA
+                      - generic [ref=e94]:
+                        - generic [ref=e95]: 1. title
+                        - generic [ref=e96]: 2. comparison
+                        - generic [ref=e97]: 3. comparison
+                        - generic [ref=e98]: 4. outro
+                    - button "Marketing marketing Promotional video with hook, problem-solution, and strong CTA 1. title 2. bullets 3. comparison 4. outro" [ref=e99]:
+                      - generic [ref=e101]:
+                        - img [ref=e103]
+                        - generic [ref=e106]:
+                          - generic [ref=e107]:
+                            - generic [ref=e108]: Marketing
+                            - generic [ref=e109]: marketing
+                          - paragraph [ref=e110]: Promotional video with hook, problem-solution, and strong CTA
+                      - generic [ref=e111]:
+                        - generic [ref=e112]: 1. title
+                        - generic [ref=e113]: 2. bullets
+                        - generic [ref=e114]: 3. comparison
+                        - generic [ref=e115]: 4. outro
+                    - button "Storytelling narrative Narrative-driven video with emotional arc and story structure 1. title 2. bullets 3. quote 4. outro" [ref=e116]:
+                      - generic [ref=e118]:
+                        - img [ref=e120]
+                        - generic [ref=e123]:
+                          - generic [ref=e124]:
+                            - generic [ref=e125]: Storytelling
+                            - generic [ref=e126]: narrative
+                          - paragraph [ref=e127]: Narrative-driven video with emotional arc and story structure
+                      - generic [ref=e128]:
+                        - generic [ref=e129]: 1. title
+                        - generic [ref=e130]: 2. bullets
+                        - generic [ref=e131]: 3. quote
+                        - generic [ref=e132]: 4. outro
+                    - button "Data Story data Data-driven narrative with charts, metrics, and insights 1. title 2. chart 3. chart 4. bullets" [ref=e133]:
+                      - generic [ref=e135]:
+                        - img [ref=e137]
+                        - generic [ref=e139]:
+                          - generic [ref=e140]:
+                            - generic [ref=e141]: Data Story
+                            - generic [ref=e142]: data
+                          - paragraph [ref=e143]: Data-driven narrative with charts, metrics, and insights
+                      - generic [ref=e144]:
+                        - generic [ref=e145]: 1. title
+                        - generic [ref=e146]: 2. chart
+                        - generic [ref=e147]: 3. chart
+                        - generic [ref=e148]: 4. bullets
+                    - button "Comparison analysis Side-by-side comparison of options, versions, or approaches 1. title 2. comparison 3. comparison 4. diff" [ref=e149]:
+                      - generic [ref=e151]:
+                        - img [ref=e153]
+                        - generic [ref=e158]:
+                          - generic [ref=e159]:
+                            - generic [ref=e160]: Comparison
+                            - generic [ref=e161]: analysis
+                          - paragraph [ref=e162]: Side-by-side comparison of options, versions, or approaches
+                      - generic [ref=e163]:
+                        - generic [ref=e164]: 1. title
+                        - generic [ref=e165]: 2. comparison
+                        - generic [ref=e166]: 3. comparison
+                        - generic [ref=e167]: 4. diff
+                    - button "Timeline narrative Chronological walkthrough of events, history, or roadmap 1. title 2. timeline 3. timeline 4. timeline 5. outro" [ref=e168]:
+                      - generic [ref=e170]:
+                        - img [ref=e172]
+                        - generic [ref=e175]:
+                          - generic [ref=e176]:
+                            - generic [ref=e177]: Timeline
+                            - generic [ref=e178]: narrative
+                          - paragraph [ref=e179]: Chronological walkthrough of events, history, or roadmap
+                      - generic [ref=e180]:
+                        - generic [ref=e181]: 1. title
+                        - generic [ref=e182]: 2. timeline
+                        - generic [ref=e183]: 3. timeline
+                        - generic [ref=e184]: 4. timeline
+                        - generic [ref=e185]: 5. outro
+                    - button "Review analysis Honest review with pros/cons, rating, and final verdict 1. title 2. bullets 3. bullets 4. outro" [ref=e186]:
+                      - generic [ref=e188]:
+                        - img [ref=e190]
+                        - generic [ref=e192]:
+                          - generic [ref=e193]:
+                            - generic [ref=e194]: Review
+                            - generic [ref=e195]: analysis
+                          - paragraph [ref=e196]: Honest review with pros/cons, rating, and final verdict
+                      - generic [ref=e197]:
+                        - generic [ref=e198]: 1. title
+                        - generic [ref=e199]: 2. bullets
+                        - generic [ref=e200]: 3. bullets
+                        - generic [ref=e201]: 4. outro
+                - generic [ref=e205] [cursor=pointer]:
+                  - heading "Recipe" [level=3] [ref=e206]
+                  - paragraph [ref=e207]: Pick a recipe to guide scene structure
+                - generic [ref=e209]:
+                  - heading "Options" [level=4] [ref=e210]
+                  - generic [ref=e211]:
+                    - generic [ref=e212]:
+                      - text: Voice
+                      - combobox "Voice" [ref=e213]:
+                        - generic: Alba
+                        - img [ref=e214]
+                    - generic [ref=e216]:
+                      - text: Provider
+                      - combobox "Provider" [ref=e217]:
+                        - generic: 9router
+                        - img [ref=e218]
+                    - generic [ref=e220]:
+                      - text: Model
+                      - combobox "Model" [ref=e221]:
+                        - generic: DeepSeek V4 Flash (ocg)
+                        - img [ref=e222]
+                    - generic [ref=e224]:
+                      - text: Max duration (s)
+                      - spinbutton "Max duration (s)" [ref=e225]: "180"
+                    - generic [ref=e226]:
+                      - text: FPS
+                      - combobox "FPS" [ref=e227]:
+                        - generic: "30"
+                        - img [ref=e228]
+                - generic [ref=e230]:
+                  - button "Grill me" [disabled]:
+                    - img
+                    - text: Grill me
+                  - button [ref=e231]:
+                    - img
+            - generic [ref=e232]:
+              - heading "Grill panel" [level=3] [ref=e235]
+              - generic [ref=e236]:
+                - generic [ref=e287]:
+                  - generic [ref=e289]: What is the key message or call to action?
+                  - generic [ref=e298]: The key message is that Claude helps developers build reliable, production-grade AI applications faster.
+                  - generic [ref=e300]: Include specific examples or demos? (yes / no — if yes, describe)
+                - generic [ref=e301]:
+                  - textbox "Type your answer..." [active] [ref=e302]
+                  - button [disabled]:
+                    - img
+                  - button "Done" [ref=e303]:
+                    - img
+                    - generic [ref=e304]: Done
+          - generic [ref=e239]:
+            - generic [ref=e240]:
+              - heading "Progress" [level=3] [ref=e241]
+              - paragraph [ref=e242]: Pipeline stage tracker
+            - generic [ref=e244]:
+              - heading "Pipeline stages" [level=4] [ref=e245]
+              - generic [ref=e246]:
+                - img [ref=e294]
+                - generic [ref=e253]: Grill prompt
+              - generic [ref=e254]:
+                - img [ref=e256]
+                - generic [ref=e261]: Plan scenes
+              - generic [ref=e262]:
+                - img [ref=e264]
+                - generic [ref=e269]: Generate audio
+              - generic [ref=e270]:
+                - img [ref=e272]
+                - generic [ref=e277]: Render video
+              - generic [ref=e278]:
+                - img [ref=e280]
+                - generic [ref=e284]: Review quality

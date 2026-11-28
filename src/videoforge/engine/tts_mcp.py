@@ -154,22 +154,32 @@ def generate_speech_mcp_sync(
         duration_seconds = frames / rate if rate > 0 else 0
         sample_rate = rate
 
-    # Generate word timestamps (estimated)
-    words = text.split()
-    duration_ms = duration_seconds * 1000
-    word_timestamps = []
-    if words:
-        per_word_ms = duration_ms / len(words)
-        for i, word in enumerate(words):
-            word_timestamps.append({
-                "text": word,
-                "startMs": round(i * per_word_ms),
-                "endMs": round((i + 1) * per_word_ms),
-            })
+    # Real word timings via forced alignment (aeneas / whisper / espeak-ng).
+    # Never fabricate timestamps from a flat split — even distribution drifts
+    # systematically off the synthesized audio. If every backend fails we
+    # return an empty list and log; downstream consumers must surface this
+    # as a gap rather than silently substituting made-up timings.
+    word_timestamps: list[dict[str, Any]] = []
+    alignment_source = "none"
+    alignment_confidence = 0.0
+    try:
+        from videoforge.audio.forced_align import forced_align
+        aligned = forced_align(text, str(output_path))
+        word_timestamps = list(aligned)
+        if aligned.metadata is not None:
+            alignment_source = aligned.metadata.source
+            alignment_confidence = aligned.metadata.confidence
+    except Exception as exc:
+        logger.warning(
+            "generate_speech_mcp_sync: forced_align failed (%s); "
+            "returning empty word_timestamps", exc,
+        )
 
     return {
         "audio_path": str(output_path.resolve()),
         "duration_seconds": duration_seconds,
         "sample_rate": sample_rate,
         "word_timestamps": word_timestamps,
+        "alignment_source": alignment_source,
+        "alignment_confidence": alignment_confidence,
     }

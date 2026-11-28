@@ -20,6 +20,7 @@ from typing import Any
 
 from videoforge.design_tokens import manim_theme
 from videoforge.engine.models import SceneDefinition, SceneType
+from videoforge.engine.spring_rate import rate_func_name_for
 
 logger = logging.getLogger("videoforge.engine.manim")
 MANIM_THEME = manim_theme()
@@ -272,12 +273,26 @@ def _escape(s: str) -> str:
     return s.replace("\\", "\\\\").replace("'", "\\'")
 
 
+def _rate_func_call(spring_preset: str) -> str:
+    """Return a `rate_func=<name>` keyword arg for manim self.play(...).
+
+    The name comes from `rate_func_name_for(preset)` which derives from
+    config/spring-tokens.json via spring_for_engine(Engine.MANIM, preset).
+    Keeping this as a single source-of-truth indirection means that swapping
+    tokens.json at runtime updates the easing across every chart/timeline/graph
+    scene without code changes.
+    """
+    name = rate_func_name_for(spring_preset)
+    return f"rate_func={name}"
+
+
 def generate_graph_scene(
     nodes: list[dict[str, Any]],
     edges: list[tuple[str, str]] | list[list[str]],
     layout: str = "dot",
     fps: int = 30,
     duration_sec: float = 8.0,
+    spring_preset: str = "flyout",
 ) -> str:
     """Generate Manim code for a graph/diagram scene using manim.Graph.
 
@@ -287,10 +302,13 @@ def generate_graph_scene(
         layout: "dot" | "spring" | "circular" | "random" | "partite"
         fps: frame rate pin
         duration_sec: total scene duration in seconds
+        spring_preset: spring-token preset name; drives the manim rate_func
+            applied to every self.play(...) call (e.g. "flyout" → ease_out_back).
     """
     node_ids = [str(n["id"]) for n in nodes]
     labels = {str(n["id"]): _escape(str(n.get("label", n["id"]))) for n in nodes}
     edge_pairs = [(str(a), str(b)) for a, b in edges]
+    rate_call = _rate_func_call(spring_preset)
 
     lines = _manim_prelude(fps) + [
         "class GraphScene(Scene):",
@@ -303,11 +321,11 @@ def generate_graph_scene(
         '        g = Graph(vertices, edges, layout="' + layout + '", labels=False,',
         "                  vertex_config={'radius': 0.35, 'color': THEME_PRIMARY, 'fill_opacity': 0.9},",
         "                  edge_config={'color': THEME_SECONDARY, 'stroke_width': 3})",
-        "        self.play(Create(g), run_time=2.0)",
+        f"        self.play(Create(g), run_time=2.0, {rate_call})",
     ]
     for vid in node_ids:
         lines.append(f"        g.add_labels({{{vid!r}: Text({labels[vid]!r}, font=THEME_BODY_FONT, color=THEME_TEXT, font_size=24)}})")
-    lines.append("        self.play(g.animate.scale(0.9).move_to(ORIGIN), run_time=0.5)")
+    lines.append(f"        self.play(g.animate.scale(0.9).move_to(ORIGIN), run_time=0.5, {rate_call})")
     lines.append(f"        self.wait({max(duration_sec - 3.0, 1.0):.1f})")
     return "\n".join(lines) + "\n"
 
@@ -318,6 +336,7 @@ def generate_chart_scene(
     fps: int = 30,
     duration_sec: float = 8.0,
     title: str = "",
+    spring_preset: str = "flyout",
 ) -> str:
     """Generate Manim code for bar/line charts using BarChart / NumberLine.
 
@@ -327,10 +346,13 @@ def generate_chart_scene(
         fps: frame rate pin
         duration_sec: total scene duration
         title: optional chart title
+        spring_preset: spring-token preset name; drives the manim rate_func
+            applied to every self.play(...) call (e.g. "flyout" → ease_out_back).
     """
     labels = [_escape(str(d.get("label", ""))) for d in data]
     values = [float(d.get("value", 0)) for d in data]
     title_esc = _escape(title)
+    rate_call = _rate_func_call(spring_preset)
 
     if chart_type == "line":
         return "\n".join(_manim_prelude(fps)) + textwrap.dedent(f"""\
@@ -345,18 +367,18 @@ def generate_chart_scene(
                                   color=THEME_TEXT, include_numbers=True).shift(DOWN * 0.5)
                 y_axis = NumberLine(x_range=[0, max_val * 1.1, max_val / 5], length=5,
                                     rotation=PI / 2, color=THEME_TEXT).shift(LEFT * 5)
-                self.play(Create(axis), Create(y_axis), run_time=1.0)
+                self.play(Create(axis), Create(y_axis), run_time=1.0, {rate_call})
                 dots = VGroup()
                 for i, v in enumerate(values):
                     p = Dot(color=THEME_SECONDARY).move_to(axis.n2p(i + 1) + UP * (v / max_val) * 4)
                     dots.add(p)
-                self.play(Create(dots), run_time=1.5)
+                self.play(Create(dots), run_time=1.5, {rate_call})
                 if len(dots) > 1:
                     lines = VGroup(*[
                         Line(dots[i].get_center(), dots[i + 1].get_center(), color=THEME_PRIMARY)
                         for i in range(len(dots) - 1)
                     ])
-                    self.play(Create(lines), run_time=1.0)
+                    self.play(Create(lines), run_time=1.0, {rate_call})
                 self.wait({max(duration_sec - 3.5, 1.0):.1f})
         """)
 
@@ -373,8 +395,8 @@ def generate_chart_scene(
                              bar_colors=[THEME_PRIMARY, THEME_SECONDARY, THEME_SUCCESS, '#EAB308', THEME_ERROR],
                              x_labels=[Text(l, font=THEME_BODY_FONT, color=THEME_TEXT, font_size=24) for l in labels],
                              bar_width=0.6).scale(0.8)
-            self.play(Create(chart), run_time=2.0)
-            {f"title = Text('{title_esc}', color=THEME_TEXT, font=THEME_HEADING_FONT, font_size=36).to_edge(UP); self.play(Write(title), run_time=0.5)" if title_esc else "pass"}
+            self.play(Create(chart), run_time=2.0, {rate_call})
+            {f"title = Text('{title_esc}', color=THEME_TEXT, font=THEME_HEADING_FONT, font_size=36).to_edge(UP); self.play(Write(title), run_time=0.5, {rate_call})" if title_esc else "pass"}
             self.wait({max(duration_sec - 3.0, 1.0):.1f})
     """)
 
@@ -384,6 +406,7 @@ def generate_timeline_scene(
     fps: int = 30,
     duration_sec: float = 8.0,
     title: str = "",
+    spring_preset: str = "flyout",
 ) -> str:
     """Generate Manim code for a timeline using NumberLine + MoveAlongPath.
 
@@ -392,11 +415,14 @@ def generate_timeline_scene(
         fps: frame rate pin
         duration_sec: total scene duration
         title: optional title
+        spring_preset: spring-token preset name; drives the manim rate_func
+            applied to every self.play(...) call (e.g. "flyout" → ease_out_back).
     """
     labels = [_escape(str(e.get("label", ""))) for e in events]
     dates = [_escape(str(e.get("date", ""))) for e in events]
     title_esc = _escape(title)
     n = len(events)
+    rate_call = _rate_func_call(spring_preset)
 
     return "\n".join(_manim_prelude(fps)) + textwrap.dedent(f"""\
     class TimelineScene(Scene):
@@ -409,18 +435,18 @@ def generate_timeline_scene(
             n = {n}
             axis = NumberLine(x_range=[0, max(n, 1), 1], length=12, color=THEME_TEXT,
                               include_numbers=False).shift(DOWN * 0.3)
-            self.play(Create(axis), run_time=1.0)
-            {f"title_t = Text('{title_esc}', color=THEME_TEXT, font=THEME_HEADING_FONT, font_size=36).to_edge(UP); self.play(Write(title_t), run_time=0.5)" if title_esc else "pass"}
+            self.play(Create(axis), run_time=1.0, {rate_call})
+            {f"title_t = Text('{title_esc}', color=THEME_TEXT, font=THEME_HEADING_FONT, font_size=36).to_edge(UP); self.play(Write(title_t), run_time=0.5, {rate_call})" if title_esc else "pass"}
             for i in range(n):
                 pos = axis.n2p(i + 1)
                 dot = Dot(point=pos, radius=0.12, color=THEME_SECONDARY)
                 lbl = Text(labels[i], color=THEME_TEXT, font=THEME_BODY_FONT, font_size=24).next_to(dot, UP if i % 2 == 0 else DOWN, buff=0.4)
-                self.play(FadeIn(dot), Write(lbl), run_time=0.6)
+                self.play(FadeIn(dot), Write(lbl), run_time=0.6, {rate_call})
                 if dates[i]:
                     d = Text(dates[i], font=THEME_BODY_FONT, font_size=18, color=THEME_MUTED).next_to(lbl, UP if i % 2 == 0 else DOWN, buff=0.2)
-                    self.play(Write(d), run_time=0.3)
+                    self.play(Write(d), run_time=0.3, {rate_call})
             marker = Dot(radius=0.18, color=THEME_PRIMARY)
             marker.move_to(axis.n2p(0))
             self.add(marker)
-            self.play(MoveAlongPath(marker, axis), run_time={max(duration_sec - 2.0, 1.0):.1f})
+            self.play(MoveAlongPath(marker, axis), run_time={max(duration_sec - 2.0, 1.0):.1f}, {rate_call})
     """)

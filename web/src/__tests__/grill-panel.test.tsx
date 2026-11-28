@@ -73,8 +73,8 @@ describe("GrillPanel", () => {
         loading={false}
         conversationMode={true}
         messages={[
-          { role: "assistant", text: "What style?" },
-          { role: "user", text: "Modern" },
+          { role: "assistant" as const, text: "What style?" },
+          { role: "user" as const, text: "Modern" },
         ]}
         currentQuestion="Any colors?"
         onSendAnswer={vi.fn()}
@@ -86,8 +86,8 @@ describe("GrillPanel", () => {
 
   it("conversation mode does not duplicate currentQuestion (only in messages)", () => {
     const messages = [
-      { role: "assistant", text: "What style?" },
-      { role: "user", text: "Modern" },
+      { role: "assistant" as const, text: "What style?" },
+      { role: "user" as const, text: "Modern" },
     ];
     render(
       <GrillPanel
@@ -169,8 +169,8 @@ describe("GrillPanel", () => {
         loading={false}
         conversationMode={false}
         messages={[
-          { role: "assistant", text: "What style?" },
-          { role: "user", text: "Modern" },
+          { role: "assistant" as const, text: "What style?" },
+          { role: "user" as const, text: "Modern" },
         ]}
       />,
     );

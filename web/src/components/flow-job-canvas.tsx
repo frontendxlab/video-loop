@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { Job } from '@/types/job'
 import type { SSEEvent } from '@/types/sse'
-import type { FlowNode, FlowEdge } from '@/types/canvas'
+import type { FlowNode } from '@/types/canvas'
 import { FlowCanvas } from './flow-canvas'
 import { FlowCanvasNode } from './flow-canvas-node'
 import { FlowCanvasEdges } from './flow-canvas-edges'
@@ -171,7 +171,7 @@ export function FlowJobCanvas({ job, sseEvents, className }: FlowJobCanvasProps)
           key={node.id}
           id={node.id}
           label={node.label}
-          type={node.type}
+          type={node.type as 'job' | 'stage' | 'subagent' | 'scene'}
           status={node.status}
           progress={node.progress}
           engine={node.engine}

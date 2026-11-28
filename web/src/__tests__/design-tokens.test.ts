@@ -8,7 +8,7 @@ import { describe, it, expect } from "vitest";
 import canonical from "../../../config/design-tokens.json";
 import {
   tokens, colors, fonts, spacing, glass, hud, chart,
-  showcase, radius, shadow, easing, breakpoints,
+  radius, shadow, easing, breakpoints,
   tokensToCSSVariables,
 } from "../lib/design-tokens";
 

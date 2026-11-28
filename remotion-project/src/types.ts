@@ -195,6 +195,9 @@ export const InputPropsSchema = z.object({
   captions: z.array(CaptionSchema),
   voice: z.string(),
   style: StyleSchema,
+  fps: z.number().optional(),
+  width: z.number().optional(),
+  height: z.number().optional(),
 });
 
 export type TitleScene = z.infer<typeof TitleSceneSchema>;

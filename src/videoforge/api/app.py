@@ -6,6 +6,7 @@ Mounts SSE router and provides lifetime feed configuration.
 from __future__ import annotations
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from videoforge.api.actions import router as actions_router
 from videoforge.api.adapters import EventFeed, MemoryEventFeed
@@ -31,6 +32,18 @@ def create_app(feed: EventFeed | None = None) -> FastAPI:
         title="VideoForge API",
         version="0.1.0",
         description="Deterministic multi-engine video director — SSE event contract",
+    )
+
+    # Allow the Vite dev server (and any other origin during dev) to call this
+    # API directly via the browser. Without this, cross-origin fetches from
+    # http://localhost:5173 to http://localhost:8000/api are blocked by the
+    # browser's same-origin policy.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
 
     if feed is not None:

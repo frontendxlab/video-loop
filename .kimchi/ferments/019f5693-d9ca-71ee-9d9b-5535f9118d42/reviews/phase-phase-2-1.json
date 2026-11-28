@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "fermentId": "019f5693-d9ca-71ee-9d9b-5535f9118d42",
+  "phaseId": "phase-2",
+  "phaseName": "Engine spring flyout primitives",
+  "attempt": 1,
+  "timestamp": "2026-07-13T02:16:32.024Z",
+  "goal": "Make every engine render spring-driven flyout motion from the shared token presets so visuals are consistent and showcase-grade across Remotion/Manim/Animotion/Hyperframes.",
+  "summary": "Phase 2 complete: 4/4 engine spring flyout primitives built and tested. Remotion Flyout.tsx (16 vitest + 18 pytest); Animotion FlyoutBlock (20 pytest, py+js cross-engine parity); Hyperframes FlyoutKinetic (21 pytest, 30-frame clip trajectory ±3px); Manim spring_rate (36 pytest, 30-frame clip motion at frames 0/15/29). Full engine+audio suite: 237/237 pass.",
+  "stepSummaries": "  1. Remotion: add a Flyout react component (remotion-project/src/animations/Flyout.tsx) that reads spring config from a JSON-loaded tokens object, exposes <Flyout preset=\"flyout\" axis=\"x|y|scale|opacity\">, and use it in Title/Bullet/Image scenes. [verified]\n  2. Animotion: add FlyoutBlock JS module that computes CSS cubic-bezier points + keyframe arrays from tokens.json; render in title/bullet/image HTML output of scene_to_html. [verified]\n  3. Hyperframes: add FlyoutKinetic primitive that computes per-character bezier paths from tokens.json; render in src/videoforge/engine/hyperframes_renderer.py for SceneKind.KINETIC_TEXT. [verified]\n  4. Manim: add spring_rate(preset_name) helper that returns a manim.rate_functions function derived from tokens.json; use it in chart/timeline/graph scenes via src/videoforge/engine/manim_renderer.py. [verified]",
+  "diffAvailable": true,
+  "diffFilesChanged": " .claude/CLAUDE.md                                  |    24 +-\n .repowise/.update.pending                          |     2 +-\n .repowise/centrality_cache.pkl                     |   Bin 317944 -> 370266 bytes\n .repowise/duplication_cache.pkl                    |   Bin 9157712 -> 10808365 bytes\n .repowise/duplication_pairs.pkl                    |   Bin 426974 -> 509458 bytes\n .repowise/parse_cache.pkl                          |   Bin 2668834 -> 3113112 bytes\n .repowise/state.json                               |     4 +-\n .repowise/wiki.db                                  |   Bin 8294400 -> 9306112 bytes\n config/engine_routing.yaml                         |    12 +\n config/recipe_registry.json                        |     8 +\n remotion-project/package-lock.json                 |  6844 +++++---\n remotion-project/package.json                      |    14 +-\n remotion-project/pnpm-lock.yaml                    |  1706 +-\n remotion-project/pnpm-workspace.yaml               |     5 +\n remotion-project/public/input_props.json           | 16234 -------------------\n remotion-project/src/Root.tsx                      |    13 +-\n remotion-project/src/animations/index.ts           |    31 +-\n .../src/compositions/VideoComposition.tsx          |    20 +-\n remotion-project/src/scenes/BulletScene.tsx        |   113 +-\n remotion-project/src/scenes/ImageScene.tsx         |    69 +-\n[... 19 more files ...]\n 38 files changed, 6390 insertions(+), 19620 deletions(-)\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42.events.jsonl\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42.json\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42/reviews/phase-phase-1-1.json\n?? .kimchi/ferments/019f5693-d9ca-71ee-9d9b-5535f9118d42/runtime.json\n?? .opencode/context-backups/context-ses_0ba08a08-2026-07-11T08-52-02-834Z.json\n?? .playwright-mcp/page-2026-07-11T05-52-30-307Z.yml\n?? .playwright-mcp/page-2026-07-11T05-55-21-971Z.yml\n?? .playwright-mcp/page-2026-07-11T06-00-04-408Z.yml\n?? .playwright-mcp/page-2026-07-11T06-35-26-811Z.yml\n?? .playwright-mcp/page-2026-07-11T06-37-06-400Z.yml\n?? .playwright-mcp/page-2026-07-11T06-37-28-973Z.yml\n?? .playwright-mcp/page-2026-07-11T06-38-02-037Z.yml\n?? .redis-build/bin/redis-benchmark\n?? .redis-build/bin/redis-check-aof\n?? .redis-build/bin/redis-check-rdb\n?? .redis-build/bin/redis-cli\n?? .redis-build/bin/redis-sentinel\n?? .redis-build/bin/redis-server\n?? .redis-build/data/dump.rdb\n?? .redis-build/redis-7.4.2/.codespell/.codespellrc\n[... 1641 more untracked files ...]",
+  "flags": [],
+  "derivedGrade": "A",
+  "reviewerRationale": "All gates pass; project checks validate.",
+  "gateVerdicts": [
+    {
+      "id": "F1",
+      "verdict": "pass",
+      "rationale": "Every step's verify is a real test or smoke; pytest collections are real assertions, vitest JSON parsed and checked for numFailed=0, manual HTML renders used ast.parse + content checks.",
+      "evidence": "step 1 vitest 16/16 + pytest 18/18 (S2=test); step 2 pytest 20/20 + js parity via node (S2=test); step 3 pytest 21/21 with bezier ±3px assertion (S2=test); step 4 pytest 36/36 with rate_func token-curve matching (S2=test)."
+    },
+    {
+      "id": "F2",
+      "verdict": "pass",
+      "rationale": "Phase goal: every engine renders spring-driven flyout motion from shared token presets so visuals are consistent across Remotion/Manim/Animotion/Hyperframes. Phase 2 delivers: Remotion <Flyout preset=axis=> with data-flyout-* DOM tokens; Animotion @keyframes + .anim-element[data-anim=...] with cubic-bezier from tokens; Hyperframes per-character FlyoutKinetic with cubic-bezier control points + 30-frame data attributes; Manim spring_rate(preset) returning a callable that drives self.play(..., rate_func=...) on chart/timeline/graph scenes. All four consume config/spring-tokens.json via spring_for_engine(Engine.X, preset) — same source of truth.",
+      "evidence": "tests/engine/{test_remotion_flyout,test_animotion_flyout,test_hyperframes_flyout,test_manim_spring}.py — 95 new tests total covering all 4 engines; tests/engine/test_spring_tokens_loaded.py 47 tests confirm shared tokens consumed by all 4."
+    },
+    {
+      "id": "F3",
+      "verdict": "pass",
+      "rationale": "Nothing deferred. All 4 steps in phase 2 complete with their tests passing.",
+      "evidence": "n/a"
+    }
+  ],
+  "projectChecks": {
+    "discovered": true,
+    "anyFailed": false,
+    "commands": [
+      {
+        "kind": "test",
+        "command": "pytest -q",
+        "exitCode": 0,
+        "durationMs": 18,
+        "timedOut": false
+      }
+    ]
+  }
+}

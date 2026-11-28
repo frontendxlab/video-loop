@@ -222,12 +222,20 @@ export const VoiceEnum = z.enum([
 ]);
 export type Voice = z.infer<typeof VoiceEnum>;
 
+export const PlatformEnum = z.enum(["youtube", "tiktok", "instagram", "linkedin"]);
+export type Platform = z.infer<typeof PlatformEnum>;
+
+export const AspectRatioEnum = z.enum(["16:9", "9:16", "1:1", "4:5"]);
+export type AspectRatio = z.infer<typeof AspectRatioEnum>;
+
 export const CreateOptionsSchema = z.object({
   voice: VoiceEnum.default("alba"),
   provider: z.enum(["openai","anthropic","google","groq","deepseek","9router","custom"]).default("9router"),
   model: z.string().default("ocg/deepseek-v4-flash"),
   maxDuration: z.number().positive().default(180),
   fps: z.number().positive().default(30),
+  platform: PlatformEnum.default("youtube"),
+  aspectRatio: AspectRatioEnum.default("16:9"),
 });
 export type CreateOptions = z.infer<typeof CreateOptionsSchema>;
 
@@ -517,6 +525,7 @@ export type GrillTurnResponse = z.infer<typeof GrillTurnResponseSchema>;
 
 export const DEFAULT_OPTIONS: CreateOptions = {
   voice: "alba", provider: "9router", model: "ocg/deepseek-v4-flash", maxDuration: 180, fps: 30,
+  platform: "youtube", aspectRatio: "16:9",
 };
 
 export const CREATE_STAGES = [

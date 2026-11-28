@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { FlowCanvas } from '@/components/flow-canvas'
 import { FlowCanvasNode } from '@/components/flow-canvas-node'
@@ -6,7 +6,7 @@ import { FlowCanvasEdges } from '@/components/flow-canvas-edges'
 import { layoutNodes, buildFlowEdges } from '@/components/flow-canvas-layout'
 import { FlowJobCanvas } from '@/components/flow-job-canvas'
 import { FlowSceneCanvas } from '@/components/flow-scene-canvas'
-import type { FlowNode, FlowEdge, CanvasNode } from '@/types/canvas'
+import type { FlowNode, FlowEdge } from '@/types/canvas'
 import type { SSEEvent } from '@/types/sse'
 import { getJobs } from '@/data/mock'
 
@@ -97,7 +97,7 @@ describe('FlowCanvasNode', () => {
   })
 
   it('shows selected state', () => {
-    const { container } = render(<FlowCanvasNode {...baseProps} selected />)
+    render(<FlowCanvasNode {...baseProps} selected />)
     const el = screen.getByRole('button')
     expect(el.className).toContain('ring-2')
   })

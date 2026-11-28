@@ -1,0 +1,30 @@
+{
+  "youtube": {
+    "label": "YouTube",
+    "ratio": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "description": "Standard widescreen — best for horizontal layouts, code side-by-side"
+  },
+  "tiktok": {
+    "label": "TikTok / Reels",
+    "ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "description": "Full-screen vertical — dense text, quick cuts, scroll-friendly"
+  },
+  "instagram": {
+    "label": "Instagram",
+    "ratio": "4:5",
+    "width": 1080,
+    "height": 1350,
+    "description": "Portrait — balanced for feed, moderate text density"
+  },
+  "linkedin": {
+    "label": "LinkedIn",
+    "ratio": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "description": "Professional widescreen — clean layouts, minimal distractions"
+  }
+}

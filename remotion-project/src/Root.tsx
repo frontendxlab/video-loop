@@ -49,6 +49,9 @@ const InputPropsSchema = z.object({
     font: z.string(),
     codeTheme: z.string(),
   }),
+  fps: z.number().optional(),
+  width: z.number().optional(),
+  height: z.number().optional(),
 });
 
 const DEFAULT_PROPS = {
@@ -58,6 +61,9 @@ const DEFAULT_PROPS = {
   captions: [],
   voice: "alba",
   style: remotionStyleDefaults,
+  fps: 30,
+  width: 1920,
+  height: 1080,
 };
 
 export const RemotionRoot: React.FC = () => {
@@ -74,7 +80,12 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={DEFAULT_PROPS}
         calculateMetadata={async ({ props }) => {
           const total = (props.scenes || []).reduce((sum: number, s: any) => sum + (s.duration || 0), 0);
-          return { durationInFrames: Math.max(total, 1) };
+          return {
+            durationInFrames: Math.max(total, 1),
+            fps: props.fps ?? 30,
+            width: props.width ?? 1920,
+            height: props.height ?? 1080,
+          };
         }}
       />
       <Composition

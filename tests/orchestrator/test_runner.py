@@ -106,6 +106,7 @@ class TestBuildVideoDef:
 
 
 class TestPipelineRunner:
+    @patch("videoforge.engine.tts_mcp.generate_speech_mcp_sync")
     @patch("videoforge.orchestrator.runner.generate_audio")
     @patch("videoforge.orchestrator.runner.render_scenes")
     @patch("videoforge.orchestrator.runner.concatenate_scenes")
@@ -114,18 +115,20 @@ class TestPipelineRunner:
         mock_concat: MagicMock,
         mock_render: MagicMock,
         mock_tts: MagicMock,
+        mock_mcp_tts: MagicMock,
         runner: PipelineRunner,
         tmp_path: Path,
     ):
         """Pipeline calls generate_audio, render_scenes, concatenate_scenes."""
         output = tmp_path / "final.mp4"
+        mock_mcp_tts.side_effect = RuntimeError("MCP TTS unavailable in unit test")
         mock_tts.side_effect = lambda text, path, voice, tts_url: _fake_tts_result(duration=1.0)
         mock_render.return_value = [str(tmp_path / "build/scene_0000.mp4")]
         mock_concat.return_value = str(output)
 
         result = await runner.run_pipeline(
             topic="Test topic",
-            scenes_json="",
+            scenes_json='[{"type":"title","title":"Video","text":"Sample"}]',
             voice="alba",
             tts_url="http://tts:8000",
             output_path=str(output),
@@ -134,7 +137,8 @@ class TestPipelineRunner:
         )
 
         assert result == str(output)
-        # TTS called with scene text
+        # MCP TTS fails and the runner falls back to HTTP generate_audio.
+        mock_mcp_tts.assert_called_once()
         mock_tts.assert_called_once()
         # render_scenes called with VideoDefinition
         mock_render.assert_called_once()
@@ -253,6 +257,7 @@ class TestPipelineRunner:
         complete_stages = {s for s, st, _, _ in events if st == "complete"}
         assert len(complete_stages) >= 6
 
+    @patch("videoforge.engine.tts_mcp.generate_speech_mcp_sync")
     @patch("videoforge.orchestrator.runner.generate_audio")
     @patch("videoforge.orchestrator.runner.render_scenes")
     @patch("videoforge.orchestrator.runner.concatenate_scenes")
@@ -261,17 +266,30 @@ class TestPipelineRunner:
         mock_concat: MagicMock,
         mock_render: MagicMock,
         mock_tts: MagicMock,
+        mock_mcp_tts: MagicMock,
         runner: PipelineRunner,
         tmp_path: Path,
     ):
-        """TTS failure propagates up."""
+        """When both MCP and HTTP TTS fail, the runner falls back to silent WAV."""
+        output = tmp_path / "final.mp4"
+        mock_mcp_tts.side_effect = RuntimeError("MCP TTS unavailable in unit test")
         mock_tts.side_effect = RuntimeError("TTS server unreachable")
+        mock_render.return_value = [str(tmp_path / "build/scene_0000.mp4")]
+        mock_concat.return_value = str(output)
 
-        with pytest.raises(RuntimeError, match="TTS server unreachable"):
-            await runner.run_pipeline(
-                topic="Fail TTS",
-                output_path=str(tmp_path / "final.mp4"),
-            )
+        result = await runner.run_pipeline(
+            topic="Fail TTS",
+            scenes_json='[{"type":"title","title":"Video","text":"Sample"}]',
+            output_path=str(output),
+            remotion_dir=str(tmp_path),
+        )
+
+        assert result == str(output)
+        # Both TTS paths were attempted; silent fallback kept the pipeline alive.
+        mock_mcp_tts.assert_called_once()
+        mock_tts.assert_called_once()
+        mock_render.assert_called_once()
+        mock_concat.assert_called_once()
 
     @patch("videoforge.orchestrator.runner.generate_audio")
     @patch("videoforge.orchestrator.runner.render_scenes")

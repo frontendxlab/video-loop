@@ -20,6 +20,7 @@ class Engine(str, Enum):
     REMOTION = "remotion"
     MANIM = "manim"
     ANIMOTION = "animotion"
+    HYPERFRAMES = "hyperframes"
 
 
 class SceneKind(str, Enum):
@@ -47,6 +48,7 @@ class SceneKind(str, Enum):
     CANVAS_COMPOSITE = "canvas-composite"
     REAL_ESTATE = "real-estate"
     PROMO = "promo"
+    INFOGRAPHIC = "infographic"
 
 
 @dataclass(frozen=True)
